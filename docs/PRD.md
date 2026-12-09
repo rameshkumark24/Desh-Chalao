@@ -1,6 +1,6 @@
 # Desh Chalao: Product Requirements
 
-**Version 1.0 · 2026-11-24.** This is the source of truth for what Desh Chalao is and does. Read it before touching code.
+**Version 1.1 · 2026-12-09.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md). Read it before touching code.
 - **It stands alone.** [IDEA.md](IDEA.md), [RESEARCH.md](RESEARCH.md) and [COMPETITORS.md](COMPETITORS.md) are the background it was built from. Where a reason lives there, it's cited as I§, R§ or C§.
 - **If they disagree, this file wins.** Change this file first, then the code.
 - **What vs how:** this file holds the what and the why. How it is built belongs in the TRD.
@@ -239,7 +239,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 - **Acceptance:**
   - Given airplane mode, when Privacy is opened, then the full text shows.
   - Given Contact & grievance, then the name, designation, email, both timelines and both notice lines are visible without scrolling past anything else.
-  - Given Credits, then every library, font, icon set and sound used is listed with its licence: libGDX (Apache-2.0), each game-icons.net author (CC BY 3.0), Noto fonts (OFL), and so on.
+  - Given Credits, then every library, font, icon set and sound used is listed with its licence: React Native and Expo (MIT), each game-icons.net author (CC BY 3.0), Noto fonts (OFL), and so on.
 - **When it fails:** with no email app or browser, the address or link shows as text with a Copy button.
 - **Does not:** contain a form, or collect anything. Writing happens in the player's own email app.
 
@@ -521,17 +521,18 @@ These are product requirements. Each is checked before every release unless it s
 
 | # | What | Why | Where it's kept | Who else receives it (by name; every SDK) | How long | What allows it |
 |---|---|---|---|---|---|---|
-| D1 | The career save: state, level, day, meters, fund, choices made, recent files, the name's list number. Also the settings and first-run flags, and later the on-device achievements | To play and continue the game | On the phone, in the app's private storage, with one backup copy | **Nobody.** libGDX is code inside the app and sends nothing. If the player has Android backup on, **Google** keeps a copy in the player's own Google account under Google's terms. We never see it | Until the player erases progress or uninstalls. The Android backup follows the player's Google settings | **The service needs it.** It never leaves the phone through us, so Play doesn't count it as collected. The player's own backup isn't counted either |
+| D1 | The career save: state, level, day, meters, fund, choices made, recent files, the name's list number. Also the settings and first-run flags, and later the on-device achievements | To play and continue the game | On the phone, in the app's private storage, with one backup copy | **Nobody.** The app's code and its libraries (React Native, Expo modules) run on the phone and send nothing. If the player has Android backup on, **Google** keeps a copy in the player's own Google account under Google's terms. We never see it | Until the player erases progress or uninstalls. The Android backup follows the player's Google settings | **The service needs it.** It never leaves the phone through us, so Play doesn't count it as collected. The player's own backup isn't counted either |
 | D2 | Owned packs (v1.1): product IDs. The purchase token, order ID and signature are held in memory only | To unlock what was bought, and acknowledge it | **Nowhere by us.** Google Play holds the purchase, and the app asks at each launch | **Google** (Google Play Billing Library and the Play Store app) | We store nothing | **The service needs it:** a purchase the player asked for |
 | D3 | Payment details: card or UPI, the buyer's name and billing address | To take payment | Google | **Google** only (Google Play's billing). The app never sees them | Google's policy | Google's terms with the buyer. The app never accesses them |
 | D4 | Support and grievance emails: the sender's address, any name in it, and the message. Reports also carry the file ID, language and app version | To answer the person; the grievance duty | The game's own Gmail inbox | **Google** (Gmail, the mail provider) | Deleted 90 days after the issue is resolved | **The person chose to write.** This is a "voluntarily provided" use under India's data law (an assumption), plus the e-commerce grievance duty. For senders under 18, see accepted risk K5 |
 | D5 | The testers' Google account emails (12 people) | Play's closed test needs testers who stay opted in | Play Console's tester list | **Google** (Play Console) | Removed once production access is granted | **Consent:** they agreed to test |
 | D6 | The testers' answers: four per tester, with no names | The go/stop decision and fixing files | A Google Form with email collection off | **Google** (Google Forms) | Deleted once v1 is public | **Consent:** they answer voluntarily |
+| D7 | Who wrote and reviewed each file, as short codes (W1, R2) | The content audit trail (rule 43) | The content sheets in the public GitHub repo. The code-to-name list stays only on the developer's PC | **GitHub** (public), codes only | As long as the repo exists | **Consent:** the writers and reviewers agree to their code being used |
 
-**Not ours, but named in the privacy policy:** Google's own install statistics and crash reports (Android vitals), which Google collects from phones whose owners allow it. We see only totals and anonymised crash traces. Reviews and ratings are public and belong to Google Play.
+**Not ours, but named in the privacy policy:** Google's own install statistics and crash reports (Android vitals), which Google collects from phones whose owners allow it. We see only totals and anonymised crash traces. Reviews and ratings are public and belong to Google Play. The privacy, terms and grievance pages are hosted on GitHub Pages, so GitHub receives visitors' IP addresses under its own terms.
 
 **What the forms say:**
-- **Data safety:** "No data collected" and "No data shared". D1 stays on the phone, Google takes D2 and D3 directly, and D4–D6 happen outside the app.
+- **Data safety:** "No data collected" and "No data shared". D1 stays on the phone, Google takes D2 and D3 directly, and D4–D7 happen outside the app.
 - **Data deletion questions:** answered as "no data collected", with "Erase all progress" in the app.
 
 ---
@@ -652,3 +653,4 @@ Each of these is a decision, not an accident.
 | Version | Date | What changed |
 |---|---|---|
 | 1.0 | 2026-11-24 | First version, built from IDEA.md v0.4 (including the Business verdict and the Hardening decisions), RESEARCH.md and COMPETITORS.md. It resolves the clash between "state list with search" and "no typing anywhere" with a letter index, and opens the D7-measurement question |
+| 1.1 | 2026-12-09 | The TRD chose the stack (Expo + React Native + TypeScript, replacing libGDX). The data table now says D1's code sends nothing without naming libGDX, adds D7 (authoring codes in the public repo), and notes that GitHub Pages logs visitors' IP addresses. The Credits check names React Native and Expo |
