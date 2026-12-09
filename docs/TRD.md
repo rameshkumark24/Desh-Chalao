@@ -68,7 +68,7 @@ Every later choice cites these. The user and money figures come from the Busines
 
 | Measure | Target (p95, release build, on the 2–3 GB phone) | Why |
 |---|---|---|
-| Cold start → first screen | ≤ 3 s | Leaves 7 s for the 6–7 taps of the 10-second first file (F2) |
+| Cold start → first screen | ≤ 3 s | Leaves 7 s for the 3 taps to the first file of the 10-second target (F2; APP-FLOW.md Journey 1) |
 | Tap → options lock and meters start moving | ≤ 100 ms | Feels instant (F5) |
 | Tap → save safely on disk | ≤ 150 ms | Nothing shows as decided before it's saved (F5, rule 27) |
 | "Continue" → next file on screen | ≤ 200 ms | The next file is already in the save |
@@ -505,11 +505,14 @@ There's no API for an eight-month-old build to call. That build still lives on p
 - **The only identity is the Google account in the Play Store app.** It's used for purchases only (v1.1). If billing loses its connection mid-purchase, the library reconnects (`enableAutoServiceReconnection`, [PBL-integrate] · SEEN 2026-11-24). The result arrives through `onPurchasesUpdated` or the next ownership check on resume, and a pending purchase becomes owned then.
 - **Deep links: none.** There's no URL scheme and no intent filter except the launcher; the build guard checks this. The only links go *out*: email, browser, and later the share sheet.
 - **Cold start, including after Android kills the app:** the screen is computed from `Settings` and `CareerSave`, never restored from a route.
-  - No language set → Language screen.
-  - Welcome not seen → Welcome.
-  - A career `in_progress` → Desk.
-  - `won_awaiting_cm` → Home, which offers Continue.
-  - Otherwise → Home.
+  - No language set → Language screen (skipped when only one language ships).
+  - Language set, no career yet → New career, with the first-run welcome banner until a career starts.
+  - A career `in_progress` → Desk. If the app closed while an Outcome showed, the Desk shows "Yesterday: ‹consequence›" once, rebuilt from `lastDecision`.
+  - `won_awaiting_cm` → Home, which offers Continue (to the won Term result).
+  - Otherwise (an ended career) → Home.
+  - A damaged save → the Save recovery dialog. A newer save → the Newer save dialog (PRD §6).
+
+  The full map, including what back does on every screen, is in [APP-FLOW.md](APP-FLOW.md) (D-18).
 
   An open dialog isn't restored; the decision state always is. "Opening a protected screen without data" can't happen by construction.
 
@@ -641,6 +644,7 @@ New decisions are added at the bottom. Old entries are never edited, only supers
 | D-15 | 2026-12-09 | **First run and screenshot on the `LowEnd_A9` emulator** (Android 9, 2 GB). Screenshots are taken with `adb exec-out screencap`; Maestro isn't installed | The Android 16 emulator (full: 306 MB free); Maestro | The Android 16 emulator refused the install for lack of space, and only the developer may delete apps from it. adb is built in, so nothing new is needed | Android 15/16 checks on this PC until the developer frees space or makes a fresh Android 16 emulator. **Corrects** the TRD's assumption that Android 15/16 could be tested here today |
 | D-16 | 2026-12-09 | **The template's `LICENSE`, `AGENTS.md` and `.claude/settings.json` are left out** of the repo. CLAUDE.md holds the commands and rules instead | Keep all three | The `LICENSE` is Expo's MIT licence naming Expo, which would mislabel this project. `AGENTS.md` tells agents to use Expo Router and EAS Update, contradicting D-03 and D-04. The settings file switches on a Claude Code plugin, which is the developer's call | — (the project has no licence, so all rights are reserved, until the developer picks one) |
 | D-17 | 2026-12-09 | **npm audit's 3 "moderate" advisories are accepted for now.** They are all in `glob` inside Jest's development tooling | `npm audit fix --force` | They don't ship in the app. The forced fix would downgrade Jest, a breaking change. Re-check when jest-expo updates | — |
+| D-18 | 2026-12-10 | **Navigation follows APP-FLOW.md.**<br>• A relaunch with a career in progress opens the Desk; otherwise Home.<br>• Game screens **replace** (no back history into past days or finished careers). Settings and About **push**. Questions and notices are **modals**. No tabs, no deep links.<br>• 10 screens: Desk and Outcome are separate states; Term result merges Election, To be continued and defeat | Open on Home (PRD v1.1); a router with a back stack; tabs | 1 tap to the core action on a relaunch, and 4 on first run. Back can never walk into a finished career or undo a decision (rule 13) | Deep-linking into a screen (not wanted: PRD §5) |
 
 **M0 must prove these on a real phone before anything is built on top:**
 1. Hindi test strings render correctly with native text (F1).

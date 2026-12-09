@@ -1,6 +1,6 @@
 # Desh Chalao: Product Requirements
 
-**Version 1.1 · 2026-12-09.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md). Read it before touching code.
+**Version 1.2 · 2026-12-10.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md); how the screens connect is in [APP-FLOW.md](APP-FLOW.md). Read it before touching code.
 - **It stands alone.** [IDEA.md](IDEA.md), [RESEARCH.md](RESEARCH.md) and [COMPETITORS.md](COMPETITORS.md) are the background it was built from. Where a reason lives there, it's cited as I§, R§ or C§.
 - **If they disagree, this file wins.** Change this file first, then the code.
 - **What vs how:** this file holds the what and the why. How it is built belongs in the TRD.
@@ -65,7 +65,7 @@
 
 **v1 is** the first version sized in the Business verdict (I§ Business verdict §3). It takes 41 build sessions, about 82 hours, which is about 11 weeks to public at 10 hours a week. It contains:
 - the MLA level only: one 48-day term, 40 files plus a few recurring files, about 10 explainers and 3–4 crisis endings;
-- 12 screens plus dialogs (§6);
+- 10 screens plus dialogs (§6; how they connect is in APP-FLOW.md);
 - English and Hindi;
 - offline play, with no ads, purchases, analytics, sign-in, notifications or permissions;
 - availability in India only.
@@ -78,58 +78,84 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
   - Given a fresh install, when the app opens, then the screen shows only the two language names, each in its own script.
   - Given Hindi is chosen, when any screen, file or explainer is shown, then every word is Hindi, and joined letters and vowel signs render correctly. The test strings प्रधानमंत्री, क्षेत्र and श्री show their conjuncts joined, and the ि sign sits before its consonant.
   - Given a career in progress, when the language is switched in Settings, then the same file returns in the new language with the same options. The day, meters and fund are unchanged.
-- **When it fails:** Hindi that renders wrong never ships. If the Hindi check fails before release, v1 ships in English only and the Hindi choice is not shown. All store text that mentions Hindi changes with it (§8, C10).
+- **When it fails:** Hindi that renders wrong never ships. If the Hindi check fails before release, v1 ships in English only and the Hindi choice is not shown. All store text that mentions Hindi changes with it (§8, C10). With only one language, the Language screen is skipped.
 - **Does not:** offer other languages (Tamil comes later), guess the language from the phone, or mix two languages on one screen. The only exception is the language names on the first screen.
 
-### F2. First run and the welcome
-- **Does:** after the language choice, one Welcome screen says, in the chosen language: "Fictional people and parties. Real institutions, explained with sources. Not affiliated with any government. No ads. No timers. Nothing to pay to keep going."
-  - It has a single Continue button.
-  - On first run, Continue goes straight to New career, skipping Home.
-  - On Day 1, up to three one-line hints appear once each: how to decide, what the arrows mean, and "Tap the ladder to see how to become CM".
+### F2. First run and relaunch
+- **Does:** on first run, the language choice leads straight to New career (F4).
+  - **The welcome banner** sits at the top of New career, in the chosen language: "Fictional people and parties. Real institutions, explained with sources. Not affiliated with any government. No ads. No timers. Nothing to pay to keep going." It shows on first run only.
+  - **Start leads straight to Day 1** on the Desk. An intro banner there reads "You've won your Assembly seat in ‹state›. Now the work begins."
+  - **On Day 1,** up to three one-line hints appear once each: how to decide, what the arrows mean, and "Tap the ladder to see how to become CM".
+  - **On a relaunch,** the app opens straight on the Desk when a career is in progress, and on Home otherwise.
 - **Acceptance:**
-  - Given a fresh install on a 2–3 GB phone, when a tester taps straight through (language → Continue → pick a state → keep the suggested name → Start → the intro), then the first file is on screen within **10 seconds** of the language screen appearing. Time it with a stopwatch.
-  - Given the Welcome has been seen once, when the app launches again, then it opens on Home. The welcome text stays readable in About.
+  - Given a fresh install on a 2–3 GB phone, when a tester taps straight through (language → a state → Start), then the first file is on screen within **10 seconds** of the language screen appearing. Time it with a stopwatch. That's three taps; the first decision is the fourth.
+  - Given a career in progress, when the app launches again, then it opens on the Desk at the same day and file. With no career in progress, it opens on Home. The welcome text stays readable in About.
   - Given a hint has been shown, when the same situation comes up again, then the hint does not reappear, in this career or later ones.
 - **When it fails:** nothing to fail beyond F11's save errors.
-- **Does not:** ask for sign-in, an account, permissions, an age, typed text or consent. Nothing is collected, so there is nothing to consent to. There is no tutorial longer than the one-line hints.
+- **Does not:**
+  - ask for sign-in, an account, permissions, an age, typed text or consent. Nothing is collected, so there is nothing to consent to;
+  - show a separate welcome or intro screen;
+  - give a tutorial longer than the one-line hints.
 
 ### F3. Home
 - **Does:** shows Continue (only when there is a career to continue), New career, Settings and About.
+  - The app opens on Home only when no career is in progress (F2).
+  - Pause → Quit to Home also leads here.
 - **Acceptance:**
   - Given no career, then Continue is absent and New career is the main button.
-  - Given a career in progress, when Continue is tapped, then the Desk shows the same day and the same file.
-  - Given a won career waiting for the CM level, when Continue is tapped, then the "To be continued" screen shows.
+  - Given a career in progress (reached through Quit to Home), when Continue is tapped, then the Desk shows the same day and the same file.
+  - Given a won career waiting for the CM level, when Continue is tapped, then the won Term result shows (F10).
   - Given a career that ended (in a crisis or a lost election), then Continue is absent.
 - **Does not:** show news, offers, ads, a Library or achievements. Those come later, and ads never.
 
-### F4. New career and the career intro
-- **Does:** the player picks one of India's **28 states** from an alphabetical list with a letter index (no map, and no search box, because nothing in the app takes typed text). They pick a name from a list of fictional names, with one suggestion pre-selected, then tap Start. An intro card follows: "You've won your Assembly seat in ‹state›. Now the work begins."
+### F4. New career
+- **Does:** the player picks one of India's **28 states** from an alphabetical list with a letter index. There's no map, and no search box, because nothing in the app takes typed text.
+  - **Under the title,** a reason: "Your state sets the local events you'll face. You can start again in another state later."
+  - **Name:** a name row shows a pre-selected fictional name, with "Change".
+  - **Choosing a state** only highlights it. The button then reads **"Start in ‹state›"**, and it leads straight to Day 1 on the Desk (F2).
+  - **On a replay,** the last state and name are pre-selected.
+  - **Below the list:** "Delhi, Puducherry, Jammu & Kashmir and other union territories aren't in this version: their governments work differently."
 - **Acceptance:**
   - Given the state list, then it holds exactly the 28 states, in the chosen language, and tapping a letter jumps to it.
-  - Given the name list, then one name is already selected, and the player can pick any other in one tap.
-  - Given a career already exists, when Start is tapped, then a confirmation names it ("Your career in ‹state›, Day 31, will end. This can't be undone."), with Cancel as the default. Only "End it and start" goes on.
-  - Given Start, then the intro shows the chosen state and name, and one tap opens Day 1.
+  - Given a state is tapped, then nothing starts until "Start in ‹state›" is tapped.
+  - Given the name row, then a name is already selected, and the player can pick any other from the list.
+  - Given the current career is in progress or won, when Start is tapped, then a confirmation names it, with Cancel as the default, and only "End it and start" goes on:
+    - in progress: "Your career in ‹state›, Day 31, will end. This can't be undone.";
+    - won: "Your re-elected career will end and won't carry into the CM level."
+
+    Given the current career has ended, no confirmation is needed.
+  - Given Start, then Day 1 opens with the intro banner showing the chosen state.
 - **Does not:**
   - offer union territories in v1;
   - let the player type a name;
   - let the state or name be changed after Start;
   - offer difficulty levels (later).
 
-### F5. The Desk (a day)
-- **Does:** shows:
-  - the day's file: who brings it, the situation, and its 2–3 options;
+### F5. The Desk and the Outcome (a day)
+- **The Desk (decide) shows:**
+  - the day's file card: who brings it, the situation, its 2–3 options, and a ⋯ menu with "Report a wrong fact" (as F9);
   - an arrow (↑/↓) on each option for every meter and for the fund that option changes;
   - the four meters as bars with icons;
   - the constituency fund;
   - the ladder strip "MLA ● — CM ○ — PM ○ · Day N of 48";
   - a pause button.
+
+  On Day 1 it also shows the intro banner and the hints (F2).
+- **The Outcome (what happened):** once a tapped decision is saved, it replaces the file card with "You chose …", the one-line consequence, any new warning, and Continue. The meter row stays in place and animates.
+- **Where Continue leads:**
+  - to the explainer, if one is due (F9);
+  - to the Term result, after day 48 (F10);
+  - to the crisis ending, if a meter hit its edge (F7);
+  - otherwise, to the next day's file.
 - **Acceptance:**
   - Given any file, then it shows 2 or 3 options. Each option has arrows for exactly the meters and fund it changes, and no arrow on anything it leaves alone.
-  - Given an option is tapped, then the meters animate to their new values, a one-line consequence shows, and the decision is saved before the next file can appear.
+  - Given an option is tapped, then the decision is saved first, then the Outcome shows and the meters animate to their new values.
   - Given two fast taps (on one option or two), then only the first counts.
   - Given an option costs more than the fund holds, then it is shown as unavailable with "Not enough in the fund" and can't be chosen. At least one option is always available.
   - Given the player leaves the app mid-file and returns, minutes or weeks later, then the same file and options are on screen.
-- **When it fails:** if the decision can't be saved (for example, the phone's storage is full), the Desk says "Couldn't save your decision. Free some space and tap to try again." The decision doesn't count until it is saved.
+  - Given the app was closed while an Outcome showed, when it reopens, then the next day's file shows with "Yesterday: ‹consequence›" once.
+  - Given back is pressed on the Desk or the Outcome, then Pause opens; nothing is undone.
+- **When it fails:** if the decision can't be saved (for example, the phone's storage is full), a dialog says "Couldn't save your decision. Free some space and try again." It has two buttons: **Open storage settings** (Android's own screen; no permission needed) and **Try again**. The decision doesn't count until it is saved.
 - **Does not:**
   - show how big an effect is (direction only);
   - show future files;
@@ -153,7 +179,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 - **Acceptance:**
   - Given a meter enters its warning zone, then the Desk shows a line naming the meter and the edge it's near (e.g. "Public Approval is dangerously low"), and the line is readable without colour.
   - Given a meter outside its warning zone, when any option is chosen, then that meter cannot reach 0 or 100 that day. It stops inside the zone, and the warning shows.
-  - Given a meter reaches 0 or 100, then the matching ending shows, the career is over, and Home offers New career.
+  - Given a meter reaches 0 or 100, then after the Outcome's Continue the matching ending shows. It names the meter and the day its warning first showed (e.g. "Public Approval fell to 0. You were warned on Day 21."). The career is over, and the ending offers New career and Home.
   - Across thousands of simulated careers, no crisis ending happens without a warning the day before or earlier.
 - **Does not:** end a career without warning. Whether an empty fund ends a career is open (§10). Until it's decided, an empty fund only makes costly options unavailable.
 
@@ -180,14 +206,14 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
   - teach to an exam syllabus;
   - send anything by itself.
 
-### F10. Election and "To be continued"
-- **Does:** after day 48 is decided, the Election screen judges the record against the goal-panel rule. It shows win or lose, plus the numbers the rule used.
-  - **Win:** the "To be continued" screen says "You've been re-elected. The CM level arrives in a free update, and your record carries over." The career is kept for that update.
-  - **Lose:** the career ends with a defeat screen.
+### F10. Term result
+- **Does:** after day 48's Outcome, one Term result screen judges the record against the goal-panel rule and shows the numbers the rule used. This one screen replaces the earlier separate Election, "To be continued" and defeat screens.
+  - **Won:** "You've been re-elected. The CM level arrives in a free update, and your record carries over." It offers Home and New career, and the career is kept for that update.
+  - **Lost:** "Defeated", with the record against the rule. It offers New career and Home, and the career has ended.
 - **Acceptance:**
-  - Given day 48 is decided, then the Election screen appears at once and shows the result and the numbers behind it.
+  - Given day 48 is decided, then after the Outcome's Continue the Term result shows the result and the numbers behind it.
   - Given the same record, then the result is always the same: no hidden dice.
-  - Given a won career, when the app is relaunched, then Home's Continue leads to "To be continued". New career warns that starting one ends this career, which would otherwise carry into the CM level.
+  - Given a won career, when the app is relaunched, then Home's Continue leads to the won Term result. New career warns that starting one ends this career, which would otherwise carry into the CM level (rule 1; see §10 #11).
 - **Does not:**
   - simulate seats, campaigns or real elections;
   - let the player re-run an election;
@@ -217,7 +243,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
   - text size (Normal / Large);
   - "How it really works" on/off;
   - Erase all progress;
-  - links to Privacy, Terms, Credits and Contact;
+  - one row, "About, privacy and contact", leading to About (F13);
   - the app version.
 - **Acceptance:**
   - Given any toggle is changed, then it takes effect at once and survives a restart.
@@ -327,36 +353,37 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 
 ## 6. Screens
 
+How the screens connect, what back does on each, and every state each one can be in are mapped in [APP-FLOW.md](APP-FLOW.md).
+
 **v1 screens:**
 
-| # | Screen | Purpose | What it shows with no data |
-|---|---|---|---|
-| 1 | Language | Choose English or हिन्दी before any other text | Always the same: the two language names |
-| 2 | Welcome | Fiction and no-government statement; the no-ads, no-timers promise | Fixed text |
-| 3 | Home | Continue · New career · Settings · About | No career: no Continue, and New career is the main button |
-| 4 | New career | Pick a state (28, A–Z with a letter index) and a name (from the list), then Start | Never empty, because the lists ship with the app. A suggested name is pre-selected |
-| 5 | Career intro | "You've won your Assembly seat in ‹state›. Now the work begins." | Never empty; it always has a state and a name |
-| 6 | Desk | The day's file, options with arrows, meters and warnings, the fund, the ladder strip, pause | Can't be empty, because every day has a file. On Day 1 it shows the first-run hints |
-| 7 | Explainer | "How it really works" with source, checked-on date and Report a wrong fact | Shown only with content |
-| 8 | Election | Win or lose, with the numbers behind it | Shown only at term end |
-| 9 | Crisis ending / defeat | The ending's story; the career is over; New career | Shown only at an ending |
-| 10 | To be continued | Won. The CM level comes in an update, and the career is kept | Shown only after a win |
-| 11 | Settings | Language, sound, music, text size, explainers, Erase, links, version | Defaults: sound on, music on, Normal text, explainers on |
-| 12 | About | Privacy text, Terms, Credits, Contact & grievance, Report a wrong fact, version, welcome text | Fixed text |
+| # | Screen | Purpose | What it shows with no data | Back does |
+|---|---|---|---|---|
+| 1 | Language | Choose English or हिन्दी before any other text. Skipped if only one language ships | Always the same: the two language names | Leaves the app |
+| 2 | New career | A state (28, A–Z with a letter index, plus the union-territory note), a name (pre-selected), then "Start in ‹state›". On first run it carries the welcome banner | Never empty, because the lists ship with the app. On a replay, the last state and name are pre-selected | First run: back to Language. Otherwise: back to where it came from |
+| 3 | Home | Continue · New career · Settings · About | No career: no Continue, and New career is the main button | Leaves the app |
+| 4 | Desk | The day's file with options and arrows, the ⋯ menu (Report a wrong fact), meters and warnings, the fund, the ladder strip, pause | Can't be empty, because every day has a file. Day 1 adds the intro banner and the first-run hints | Opens Pause |
+| 5 | Outcome | "You chose …", the consequence, any new warning, the meters animating, Continue | Shown only after a saved decision | Opens Pause (never undoes) |
+| 6 | Explainer | "How it really works", with source, checked-on date and Report a wrong fact | Shown only with content | Continues to the next day |
+| 7 | Term result | Won (re-elected; the CM level comes in an update; the career is kept) or lost (defeated, with the numbers), plus Home and New career | Shown only when a term ends | Goes to Home |
+| 8 | Crisis ending | The ending's story, the meter and its warning day, New career and Home | Shown only at an ending | Goes to Home |
+| 9 | Settings | Language, sound, music, text size, explainers, Erase, "About, privacy and contact", version | Defaults: sound on, music on, Normal text, explainers on | Returns to where it came from |
+| 10 | About | Privacy text, Terms, Credits, Contact & grievance, Report a wrong fact, version, welcome text | Fixed text | Returns to where it came from |
 
 **v1 dialogs:**
 
-| Dialog | Purpose |
-|---|---|
-| Pause | Resume · Settings · Quit to Home (the career is kept) |
-| Next-rung goal | "To become CM: ‹rule›", plus today's standing |
-| New career confirm | Names the career that will end. Cancel is the default |
-| Erase confirm | "Erase your career and settings? This can't be undone." Cancel is the default |
-| Save recovery | Offers the last good save |
-| Newer save | "Update the game to continue." The save is untouched |
-| File withdrawn | "This file was withdrawn; your career continues." |
-| Couldn't save | "Free some space and tap to try again." |
-| No email app / no browser | Shows the address or link as text, with Copy |
+| Dialog | Purpose | Back does |
+|---|---|---|
+| Pause | Resume · Settings · Quit to Home (the career is kept) | Resume |
+| Next-rung goal | "To become CM: ‹rule›", plus today's standing | Closes it |
+| New career confirm | Names the career that will end (only when one is in progress or won). Cancel is the default | Cancel |
+| Erase confirm | "Erase your career and settings? This can't be undone." Cancel is the default | Cancel |
+| Save recovery | Offers the last good save, or Start over | Leaves the app, changing nothing |
+| Newer save | "Update the game to continue." Update (opens the Play listing) and Close. The save is untouched | Leaves the app |
+| File withdrawn | "This file was withdrawn; your career continues." | OK |
+| Couldn't save | "Free some space and try again." Open storage settings and Try again | Closes it. The decision isn't applied |
+| No email app / no browser | Shows the address or link as text, with Copy | Closes it |
+| Something went wrong (full screen) | "Your career is saved." Restart and Email the error (voluntary) | Leaves the app |
 
 **Later screens** (see §5):
 - Store, Restore purchases (v1.1);
@@ -375,7 +402,10 @@ Their empty states:
 ## 7. The rules of the domain ⭐
 
 ### 7.1 Career, time and levels
-1. **One career at a time.** Starting a new career ends the current one for good, after a confirmation that names its state and day.
+1. **One career at a time.** Starting a new career ends the current one for good.
+   - A confirmation naming it comes first when the current career is in progress or won (waiting for the CM level).
+   - An ended career needs none, because there's nothing to lose.
+   - Whether a won career should be kept aside instead is open (§10 #11).
 2. **The state and name are fixed at Start.** They never change.
 3. **Time moves only by deciding:** one decided file is one day. Nothing happens in real time and nothing waits on a clock. Leaving the app changes nothing.
 4. **The v1 term is 48 days** (two in-game years of 24 days). The election follows day 48 at once.
@@ -596,6 +626,9 @@ These are genuinely undecided. Don't guess them in code: ask, then record the an
 8. **The Play account's creation date.** If it was created after 13 Nov 2023, the 12-tester, 14-day closed test applies (assumed yes).
 9. **The pack format (v1.1):** is a scenario pack its own short scenario, or extra files mixed into the career?
 10. **Updates:** "user get update" was read as two things: promotion level by level, and new levels arriving as Play updates. Both are designed in. Confirm.
+11. **Won careers and playing again.** With one career at a time, a player who wins the MLA term can only play again by ending that won career, the one the CM update was meant to continue. Should the latest won career be kept aside while a new one is played?
+    - **Recommended: yes** (APP-FLOW.md, break B1).
+    - It changes rules 1 and 6 and the save format (TRD D-05), so decide before the save format is built.
 
 ---
 
@@ -654,3 +687,4 @@ Each of these is a decision, not an accident.
 |---|---|---|
 | 1.0 | 2026-11-24 | First version, built from IDEA.md v0.4 (including the Business verdict and the Hardening decisions), RESEARCH.md and COMPETITORS.md. It resolves the clash between "state list with search" and "no typing anywhere" with a letter index, and opens the D7-measurement question |
 | 1.1 | 2026-12-09 | The TRD chose the stack (Expo + React Native + TypeScript, replacing libGDX). The data table now says D1's code sends nothing without naming libGDX, adds D7 (authoring codes in the public repo), and notes that GitHub Pages logs visitors' IP addresses. The Credits check names React Native and Expo |
+| 1.2 | 2026-12-10 | **From the app-flow map (APP-FLOW.md).**<br>• **Screens, 12 → 10:** Welcome became New career's first-run banner; Career intro became the Day 1 Desk banner; the Desk split into Desk and Outcome; Election, To be continued and defeat merged into Term result.<br>• **Taps:** first decision in 4 taps instead of 6. A relaunch with a career in progress opens on the Desk.<br>• **Additions:** the Desk's ⋯ menu (Report a wrong fact); the union-territory note; replay pre-selection; Open storage settings; the crisis ending names the warning day; Settings links fold into About; a back column in §6.<br>• **Rules and questions:** rule 1 confirms only when something would be lost; open question 11 added |
