@@ -1,6 +1,6 @@
 # Desh Chalao: Technical Requirements (TRD)
 
-**Version 1.0 · 2026-12-09.** This document says how to build what [PRD.md](PRD.md) describes.
+**Version 1.1 · 2026-12-09.** This document says how to build what [PRD.md](PRD.md) describes. Version 1.1 records what the first setup on the developer's PC proved (decision log D-13 to D-17). The commands that worked are in [CLAUDE.md](../CLAUDE.md).
 - **If they disagree, the PRD wins** on what the app does, and this file wins on how it's built.
 - **Traceability:** every choice cites the PRD requirement it serves: F# (feature), C# (compliance), "rule #" (PRD §7) or K# (accepted risk).
 - **Labels:**
@@ -62,7 +62,7 @@ Every later choice cites these. The user and money figures come from the Busines
 | Support email | ~50 messages, ~250 KB | Estimate. Deleted 90 days after resolution (C6) |
 | v1 content bundle | ~240 KB of JSON | 40 files × (1.1K characters in English + 1.1K in Hindi at 3 bytes a character) ≈ 180 KB, + explainers 24 KB, + strings and endings 30 KB |
 | Content by the PM level | ~2.7 MB | ~600 files. Split per level then (§12) |
-| Play download | ~17–23 MB, against a cap under 40 MB (F16) | Estimate: React Native + Hermes + Expo modules per processor type ~12–18 MB (from memory), fonts 1.6 MB, music 3 MB, art and sounds 2 MB. **M0** measures it in Play Console |
+| Play download | ~17–23 MB, against a cap under 40 MB (F16) | Estimate: React Native + Hermes + Expo modules per processor type ~12–18 MB (from memory), fonts 1.6 MB, music 3 MB, art and sounds 2 MB. **M0** measures it in Play Console. (The first debug APK was 46.6 MB for one processor type. Debug builds are unshrunk and carry developer tools, so that isn't the download size) |
 
 ### Speed, uptime, staleness
 
@@ -95,11 +95,28 @@ Every later choice cites these. The user and money figures come from the Busines
 | Task | How | Notes |
 |---|---|---|
 | Write code | VS Code, Node 22.13 or later (Expo SDK 58's minimum, [Expo-SDK] · SEEN), npm | — |
-| Run while developing | `npx expo run:android` builds a development app onto a USB-connected phone or the Android emulator | Android Studio provides the SDK, the emulator, and Java 17 (from memory) |
+| Run while developing | `npx expo run:android` builds a development app onto a USB-connected phone or the Android emulator | Android Studio provides the SDK and the emulator. Gradle runs on JDK 17 (this PC: Oracle JDK 17.0.11; Android Studio also bundles JDK 21). Verified 2026-12-09 |
 | Release build | `npx expo prebuild`, then Gradle `bundleRelease` on Windows, signed with the upload key kept on your PC | `eas build --local` does **not** support Windows ([EAS-local] · SEEN). The normal Gradle build does |
 | Fallback release build | EAS Build in the cloud: 15 free Android builds a month, low-priority queue ([EAS-pricing] · SEEN) | Only if the local build breaks. It sends the project and the signing key to Expo's build servers |
 | Test, fast | Jest on Node: engine, saves, migrations, validator, simulator | Runs in seconds, and on every push in GitHub Actions |
-| Test on phones | Your phone; a 2 GB Android emulator; a friend's 2–3 GB phone; Play Console's free pre-launch report on real devices | The PRD requires a 2–3 GB phone (C13) |
+| Test on phones | The `LowEnd_A9` emulator (Android 9, 2 GB RAM, 720×1280; used for the first run and screenshot); your phone; a friend's 2–3 GB phone; Play Console's free pre-launch report on real devices | The PRD requires a 2–3 GB phone (C13). The Android 16 emulator on this PC (`Medium_Phone_API_36.1`) is 95% full and can't install the app, so the **Android 15/16 checks (C13) are NOT VERIFIED** until space is freed there or a fresh Android 16 emulator is made (D-15) |
+
+**The Android build toolchain React Native 0.88 asks for** (SEEN in its version catalogue and the generated project, 2026-12-09; installed and working on this PC):
+
+| Piece | Version |
+|---|---|
+| Compile SDK | 37 (SDK Platform `android-37.0`) |
+| Build-Tools | 37.0.0 |
+| NDK | 27.1.12297006 |
+| Android Gradle Plugin | 9.2.1 |
+| Gradle | 9.4.1 |
+| Kotlin | 2.2.0 |
+| minSdk | 24 |
+| targetSdk | **36**, which meets Play's requirement |
+
+Two practical notes:
+- The first debug build took 14 minutes; later ones take about 20 seconds.
+- The SDK packages install only with the newer command-line tools, using slash names (CLAUDE.md).
 
 ### The choice that shapes everything: which framework
 
@@ -107,7 +124,7 @@ Every later choice cites these. The user and money figures come from the Busines
 |---|---|---|---|
 | Hindi shaped correctly (F1; R§1 T1, scored 16) | Needs a custom bridge: Android draws text into images (IDEA D1a). That's an unproven risk | **Native Android text: solved** | Native: solved |
 | Text-heavy screens, larger text, readable in greyscale (F12, F16) | Hand-built UI and scaling | **Native views and system font scaling** | Native |
-| No permissions, no network (F17, C3) | None by default | **Two permissions must be blocked:** internet, and the microphone that expo-audio adds ([Expo-perms], [Expo-audio] · SEEN). The build guard (§2) proves it | None by default |
+| No permissions, no network (F17, C3) | None by default | **Expo's default template adds five permissions:** internet, storage read and write (up to Android 12), draw over other apps, and vibrate (SEEN in the generated manifest, 2026-12-09). expo-audio adds the microphone ([Expo-audio] · SEEN). All must be blocked in release ([Expo-perms] · SEEN), and the build guard (§2) proves it | None by default |
 | One engine for app, validator and simulator (F6, F7, F14) | Java core module | **The same TypeScript engine runs in the app and in Node** | Kotlin module on the JVM |
 | 16 KB memory pages, target API 36 (C13) | Native libraries **unverified** (R§1 T2) | React Native 0.77+ supports 16 KB ([Expo-16kb] · SEEN); SDK 58 ships React Native 0.88 | No native libraries |
 | Download under 40 MB (F16) | Smallest | ~17–23 MB (estimate) | Small |
@@ -124,7 +141,7 @@ Every later choice cites these. The user and money figures come from the Busines
 
 | Piece | Choice | Why (PRD) | Cost at 1,000 users | Free limit, and past it |
 |---|---|---|---|---|
-| Framework | **Expo SDK 58**, React Native 0.88, React 19.3 ([Expo-SDK] · SEEN), New Architecture, Hermes | F1, F16, F6 | ₹0 (MIT open source) | — |
+| Framework | **Expo SDK 58** (expo 58.1.2), React Native 0.88.2, React 19.3.0, TypeScript 6.0.3: installed by `create-expo-app@latest` on 2026-12-09 ([Expo-SDK] · SEEN). New Architecture, Hermes | F1, F16, F6 | ₹0 (MIT open source) | — |
 | Language | **TypeScript**, strict | Engine rules (§7) as checked types | ₹0 | — |
 | Native project | **Expo prebuild** (Continuous Native Generation). `android/` is generated from app config and is not committed | The permission and backup rules live in one config, and the build guard checks the output | ₹0 | — |
 | Navigation | **A typed screen state machine; no router** | No deep links (PRD); the screen follows from the save (§7) | ₹0 | — |
@@ -619,6 +636,11 @@ New decisions are added at the bottom. Old entries are never edited, only supers
 | D-10 | 2026-12-09 | **No crash SDK.** Android vitals, the pre-launch report, a voluntary error email, and source maps kept per release | Sentry Developer plan (5,000 errors, 1 user) | C3, K7 | Real-time crash alerts and grouping |
 | D-11 | 2026-12-09 | **Proposed application ID `io.github.rameshkumark24.deshchalao`.** Needs your yes before the first upload | A domain we don't own; a personal-name domain | The reverse of a domain we control; a package name is permanent on Play | Ever changing it |
 | D-12 | 2026-12-09 | **Testing:** Jest for engine, saves, migrations and the validator; a simulator of thousands of careers per content build; hand checks from the PRD; Play's pre-launch report. A UI automation tool is deferred | Add Maestro or Detox now | The PRD's acceptance checks are written for hand-checking; automation can come once screens settle | Automated tests of whole screen flows, for now |
+| D-13 | 2026-12-09 | **Application ID `io.github.rameshkumark24.deshchalao` approved** by the developer. It's set in `app.json` and is in the generated project | As in D-11 | The developer's yes ("yes to app id") | Ever changing it once it's on Play |
+| D-14 | 2026-12-09 | **The empty project is verified on this PC:** expo 58.1.2, React Native 0.88.2, React 19.3.0, TypeScript 6.0.3, ESLint 9 with eslint-config-expo, Jest 30 with jest-expo. It built for compile SDK 37, Build-Tools 37.0.0, NDK 27.1, AGP 9.2.1 and Gradle 9.4.1. The three SDK packages were installed with the developer's yes. TypeScript 6 needs `"types": ["jest"]` in tsconfig so tests see Jest's globals | Template versions; versions from memory | The template's step asked for current versions, not remembered ones. TRD §1 now lists them | — |
+| D-15 | 2026-12-09 | **First run and screenshot on the `LowEnd_A9` emulator** (Android 9, 2 GB). Screenshots are taken with `adb exec-out screencap`; Maestro isn't installed | The Android 16 emulator (full: 306 MB free); Maestro | The Android 16 emulator refused the install for lack of space, and only the developer may delete apps from it. adb is built in, so nothing new is needed | Android 15/16 checks on this PC until the developer frees space or makes a fresh Android 16 emulator. **Corrects** the TRD's assumption that Android 15/16 could be tested here today |
+| D-16 | 2026-12-09 | **The template's `LICENSE`, `AGENTS.md` and `.claude/settings.json` are left out** of the repo. CLAUDE.md holds the commands and rules instead | Keep all three | The `LICENSE` is Expo's MIT licence naming Expo, which would mislabel this project. `AGENTS.md` tells agents to use Expo Router and EAS Update, contradicting D-03 and D-04. The settings file switches on a Claude Code plugin, which is the developer's call | — (the project has no licence, so all rights are reserved, until the developer picks one) |
+| D-17 | 2026-12-09 | **npm audit's 3 "moderate" advisories are accepted for now.** They are all in `glob` inside Jest's development tooling | `npm audit fix --force` | They don't ship in the app. The forced fix would downgrade Jest, a breaking change. Re-check when jest-expo updates | — |
 
 **M0 must prove these on a real phone before anything is built on top:**
 1. Hindi test strings render correctly with native text (F1).

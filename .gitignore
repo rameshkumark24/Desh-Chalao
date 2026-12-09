@@ -1,11 +1,30 @@
-# Keys and passwords never go to GitHub (docs/IDEA.md, Hardening B5 and E15).
+# Keys and passwords never go to GitHub (TRD C17; PRD Hardening E15).
 # This repo is public.
 *.jks
 *.keystore
 *.p12
+*.p8
+*.key
+*.pem
+*.mobileprovision
 keystore.properties
 signing.properties
 local.properties
+
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Generated native folders: Expo prebuild makes them; never edit by hand (TRD §1)
+/ios
+/android
+.kotlin/
+*.orig.*
 
 # Build output
 .gradle/
@@ -13,6 +32,23 @@ build/
 out/
 *.apk
 *.aab
+
+# Metro
+.metro-health-check*
+
+# Debug logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Local env files
+.env*.local
+
+# TypeScript
+*.tsbuildinfo
+
+# Proof screenshots stay on this PC
+/screenshots/
 
 # Editors and OS
 .idea/
