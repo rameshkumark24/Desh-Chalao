@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desh Chalao: two directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500&family=Roboto:wght@400;500&family=Teko:wght@500;600&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<style>
+  /* The page around the sketches: plain, so the sketches are what you judge. */
+  :root { --page-bg: #f3f4f5; --page-text: #1d2125; --page-muted: #5b6168; --page-line: #d6d9dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page-bg); color: var(--page-text);
+         font: 15px/1.5 Roboto, "Noto Sans Devanagari", sans-serif; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 40px 32px 80px; }
+  h1 { font: 500 28px/1.2 Roboto, sans-serif; letter-spacing: -0.01em; margin: 0 0 8px; }
+  h2 { font: 500 22px/1.25 Roboto, sans-serif; letter-spacing: -0.01em; margin: 0 0 4px; }
+  h3 { font: 500 15px/1.4 Roboto, sans-serif; margin: 0 0 8px; }
+  p { margin: 0 0 12px; max-width: 72ch; }
+  .muted { color: var(--page-muted); }
+  .intro { margin-bottom: 40px; }
+  .refs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0 40px; }
+  .note { background: #fff; border: 1px solid var(--page-line); border-radius: 8px; padding: 16px 20px; }
+  .note ul { margin: 0; padding-left: 18px; }
+  .note li { margin-bottom: 4px; }
+  table.feel { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid var(--page-line); border-radius: 8px; overflow: hidden; margin-bottom: 48px; }
+  table.feel th, table.feel td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--page-line); font-size: 14px; }
+  table.feel th { font-weight: 500; background: #fafbfb; }
+  .direction { margin-bottom: 64px; padding-top: 24px; border-top: 1px solid var(--page-line); }
+  .idea { font-size: 17px; margin: 8px 0 20px; }
+  .spec { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+  .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .sw { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--page-line); border-radius: 6px; padding: 6px; }
+  .chip-sw { width: 40px; height: 40px; border-radius: 4px; border: 1px solid rgba(0,0,0,.08); flex: none; }
+  .sw b { display: block; font-weight: 500; font-size: 13px; }
+  .sw code { font: 12px/1.3 ui-monospace, Consolas, monospace; color: var(--page-muted); }
+  .typescale { background: #fff; border: 1px solid var(--page-line); border-radius: 8px; padding: 12px 16px; }
+  .ts-row { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #eef0f1; }
+  .ts-row:last-child { border-bottom: 0; }
+  .ts-row small { color: var(--page-muted); font-size: 12px; line-height: 1.35; }
+  .phones { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+  .phone-wrap h3 { margin-bottom: 10px; }
+  .phone { width: 362px; height: 642px; border: 1px solid #9aa1a8; border-radius: 26px; overflow: hidden; position: relative; }
+  .status { height: 24px; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; font: 500 12px/1 Roboto, sans-serif; }
+  .gesture { position: absolute; bottom: 6px; left: 50%; width: 108px; height: 4px; margin-left: -54px; border-radius: 2px; }
+  .ms { font-family: "Material Symbols Outlined"; font-weight: 400; font-style: normal; font-size: 20px; line-height: 1;
+        display: inline-block; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr;
+        -webkit-font-feature-settings: "liga"; font-feature-settings: "liga"; font-variation-settings: "FILL" 0, "opsz" 20; }
+  .ms.fill { font-variation-settings: "FILL" 1, "opsz" 20; }
+  .num { font-variant-numeric: tabular-nums; }
+  .components { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 24px; }
+  .comp { background: #fff; border: 1px solid var(--page-line); border-radius: 8px; padding: 12px 16px; }
+  .compare td:first-child { width: 160px; font-weight: 500; }
+
+  /* =========================================================
+     Direction A: the file on the desk (light)
+     Spacing: 4 8 12 16 24 32 · Radius: 4 chips, 8 rows and buttons, 12 cards
+     ========================================================= */
+  .A { --desk:#E4EBEE; --paper:#FAFCFD; --line:#CCD2D5; --track:#D4DADD; --muted:#565F65; --text:#182029;
+       --ink:#243C59; --accent:#046C68; --accent-pressed:#025956; --on-accent:#F8FDFC;
+       --warning:#9A5500; --warning-surface:#FDEED6; --meter:#353E47;
+       --shadow: 0 1px 2px rgba(24,32,41,.08), 0 2px 8px rgba(24,32,41,.06);
+       background: var(--desk); color: var(--text); font-family: Roboto, "Noto Sans Devanagari", sans-serif; }
+  .A .gesture { background: #8f979e; }
+  .A .top { display: flex; align-items: center; gap: 12px; padding: 4px 8px 4px 16px; height: 48px; }
+  .A .ladder { display: flex; align-items: center; flex: 1; min-width: 0; }
+  .A .rung { display: flex; align-items: center; gap: 6px; font: 500 13px/18px Roboto, "Noto Sans Devanagari", sans-serif; color: var(--muted); white-space: nowrap; }
+  .A .rung i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--muted); display: inline-block; }
+  .A .rung.on { color: var(--text); }
+  .A .rung.on i { background: var(--text); border-color: var(--text); }
+  .A .rail { flex: 0 0 14px; height: 1.5px; background: var(--line); margin: 0 6px; }
+  .A .day { font: 500 13px/18px Roboto, "Noto Sans Devanagari", sans-serif; color: var(--muted); white-space: nowrap; }
+  .A .iconbtn { width: 48px; height: 48px; display: grid; place-items: center; color: var(--text); border-radius: 8px; flex: none; }
+  .A .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; padding: 0 16px 12px; }
+  .A .meter { display: grid; grid-template-columns: 20px 1fr auto; gap: 2px 8px; align-items: center; }
+  .A .meter .ms { color: var(--muted); }
+  .A .meter .name { font: 500 13px/18px Roboto, "Noto Sans Devanagari", sans-serif; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .A .meter .val { font: 500 15px/20px Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+  .A .meter .bar { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: var(--track); position: relative; overflow: hidden; }
+  .A .meter .bar b { position: absolute; inset: 0 auto 0 0; background: var(--meter); border-radius: 2px; }
+  .A .meter.warn .ms, .A .meter.warn .name, .A .meter.warn .val { color: var(--warning); }
+  .A .meter.warn .bar b { background: var(--warning); }
+  .A .warnline { margin: 0 16px 12px; padding: 6px 10px; border-radius: 8px; background: var(--warning-surface); color: var(--warning);
+                 font: 500 13px/18px Roboto, "Noto Sans Devanagari", sans-serif; display: flex; gap: 8px; align-items: center; }
+  .A .file { margin: 0 12px; background: var(--paper); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 16px 14px; position: relative; }
+  .A .tabline { display: flex; justify-content: space-between; align-items: center; margin: -4px -8px 4px 0; }
+  .A .tab { font: 500 12px/16px Roboto, "Noto Sans Devanagari", sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .A .tab .fund { margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--line); }
+  .A .file .iconbtn { width: 40px; height: 40px; color: var(--muted); }
+  .A .subject { font: 500 20px/26px Roboto, "Noto Sans Devanagari", sans-serif; letter-spacing: -0.01em; margin: 0 0 6px; }
+  .A .body { font: 400 15px/22px Roboto, "Noto Sans Devanagari", sans-serif; margin: 0 0 8px; }
+  .A .noting { font: 400 18px/22px Kalam, cursive; color: var(--ink); display: flex; align-items: baseline; gap: 8px; }
+  .A .noting .who { font: 400 15px/20px Kalam, cursive; color: var(--muted); }
+  .A .options { list-style: none; margin: 12px 12px 0; padding: 0; display: grid; gap: 8px; }
+  .A .opt { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 10px; min-height: 48px; }
+  .A .opt .t { font: 500 15px/20px Roboto, "Noto Sans Devanagari", sans-serif; display: block; margin-bottom: 6px; }
+  .A .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .A .chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px 1px 3px; border-radius: 4px; background: var(--desk); color: var(--text);
+             font: 500 12px/18px Roboto, "Noto Sans Devanagari", sans-serif; }
+  .A .chip .ms { font-size: 16px; }
+  .A .opt.pressed { background: #EEF2F3; border-color: var(--muted); }
+  .A .opt.disabled { color: var(--muted); background: transparent; }
+  .A .opt.disabled .why { font: 400 12px/16px Roboto, sans-serif; color: var(--muted); }
+  /* Outcome */
+  .A .outcome { margin: 0 12px; background: var(--paper); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px 16px; }
+  .A .label { font: 500 12px/16px Roboto, "Noto Sans Devanagari", sans-serif; color: var(--muted); margin: 0 0 2px; }
+  .A .chosen { font: 500 17px/22px Roboto, "Noto Sans Devanagari", sans-serif; margin: 0 0 10px; }
+  .A .meter .dl { grid-column: 3; grid-row: 2; font: 500 12px/14px Roboto, sans-serif; font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+  .A .meter.warn .dl { color: var(--warning); }
+  .A .meter.chg .bar { grid-column: 2 / 3; }
+  .A .primary { position: absolute; left: 16px; right: 16px; bottom: 28px; height: 48px; border-radius: 8px; background: var(--accent); color: var(--on-accent);
+                font: 500 16px/48px Roboto, "Noto Sans Devanagari", sans-serif; text-align: center; }
+  .A .primary.pressed { background: var(--accent-pressed); }
+  .A .primary.disabled { background: var(--line); color: var(--muted); }
+  .A .btn-demo { position: static; width: 240px; margin-bottom: 8px; }
+
+  /* =========================================================
+     Direction B: results night (dark)
+     Spacing: 4 8 12 16 24 32 · Radius: 2 chips, 6 tiles and buttons, 10 panels
+     ========================================================= */
+  .B { --bg:#1B1715; --panel:#272320; --tile:#322D29; --line:#47413D; --track:#3C3733; --muted:#AFAAA4; --text:#F1EEE9;
+       --accent:#F7B83D; --accent-pressed:#E1A01D; --on-accent:#221811; --warning:#F87B5C; --meter:#E1DDD7;
+       background: var(--bg); color: var(--text); font-family: Roboto, "Noto Sans Devanagari", sans-serif; }
+  .B .gesture { background: #6d6661; }
+  .B .ticker { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; height: 44px; border-bottom: 1px solid var(--line); }
+  .B .steps { display: flex; gap: 4px; flex: 1; min-width: 0; }
+  .B .step { font: 600 18px/20px Teko, "Noto Sans Devanagari", sans-serif; letter-spacing: 0.02em; color: var(--muted); padding: 2px 6px 0; border-radius: 2px; white-space: nowrap; }
+  .B .step.on { background: var(--text); color: var(--bg); }
+  .B .daynum { font: 600 22px/22px Teko, "Noto Sans Devanagari", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .B .daynum span { color: var(--muted); font-weight: 500; }
+  .B .iconbtn { width: 48px; height: 44px; display: grid; place-items: center; color: var(--text); flex: none; }
+  .B .board { padding: 8px 16px 10px; display: grid; gap: 6px; }
+  .B .row { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 8px; }
+  .B .row .name { font: 400 14px/18px Roboto, "Noto Sans Devanagari", sans-serif; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .B .row .name .ms { font-size: 18px; }
+  .B .row .val { font: 600 26px/24px Teko, sans-serif; font-variant-numeric: tabular-nums; }
+  .B .row .bar { grid-column: 1 / 3; height: 6px; background: var(--track); border-radius: 1px; position: relative; margin-top: 2px; }
+  .B .row .bar b { position: absolute; inset: 0 auto 0 0; background: var(--meter); border-radius: 1px; }
+  .B .row .bar .zone { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--muted); opacity: .7; }
+  .B .row.warn .name, .B .row.warn .val { color: var(--warning); }
+  .B .row.warn .bar b { background: var(--warning); }
+  .B .row .tag { font: 500 12px/16px Roboto, "Noto Sans Devanagari", sans-serif; color: var(--warning); display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; }
+  .B .row .tag .ms { font-size: 16px; }
+  .B .row .d { font: 600 18px/18px Teko, sans-serif; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .B .story { background: var(--panel); margin: 4px 0 0; padding: 12px 16px 12px; border-top: 1px solid var(--line); }
+  .B .from { display: flex; justify-content: space-between; align-items: center; font: 400 13px/18px Roboto, "Noto Sans Devanagari", sans-serif; color: var(--muted); margin: -4px -8px 4px 0; }
+  .B .from .iconbtn { width: 40px; height: 36px; color: var(--muted); }
+  .B .subject { font: 600 25px/26px Teko, "Noto Sans Devanagari", sans-serif; letter-spacing: 0.01em; margin: 0 0 4px; }
+  .B .body { font: 400 15px/22px Roboto, "Noto Sans Devanagari", sans-serif; margin: 0; color: #E6E2DC; }
+  .B .options { list-style: none; margin: 0; padding: 10px 12px 0; display: grid; gap: 8px; background: var(--panel); }
+  .B .opt { background: var(--tile); border-radius: 6px; padding: 9px 12px; min-height: 48px; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+  .B .opt .t { font: 500 15px/20px Roboto, "Noto Sans Devanagari", sans-serif; }
+  .B .marks { display: flex; gap: 8px; }
+  .B .mark { display: inline-flex; flex-direction: column; align-items: center; font: 500 11px/12px Roboto, "Noto Sans Devanagari", sans-serif; color: var(--muted); min-width: 36px; }
+  .B .mark .ms { font-size: 18px; color: var(--text); }
+  .B .opt.pressed { background: #3d3732; box-shadow: inset 0 0 0 1px var(--muted); }
+  .B .opt.disabled { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+  .B .tail { background: var(--panel); position: absolute; left: 0; right: 0; bottom: 0; top: auto; }
+  .B .outcome { background: var(--panel); padding: 14px 16px; border-top: 1px solid var(--line); }
+  .B .label { font: 400 13px/18px Roboto, "Noto Sans Devanagari", sans-serif; color: var(--muted); margin: 0 0 2px; }
+  .B .chosen { font: 600 24px/26px Teko, "Noto Sans Devanagari", sans-serif; margin: 0 0 8px; }
+  .B .warnline { margin-top: 10px; color: var(--warning); font: 500 13px/18px Roboto, "Noto Sans Devanagari", sans-serif; display: flex; gap: 6px; align-items: center; }
+  .B .primary { position: absolute; left: 16px; right: 16px; bottom: 28px; height: 48px; border-radius: 6px; background: var(--accent); color: var(--on-accent);
+                font: 500 16px/48px Roboto, "Noto Sans Devanagari", sans-serif; text-align: center; }
+  .B .primary.pressed { background: var(--accent-pressed); }
+  .B .primary.disabled { background: var(--tile); color: var(--muted); }
+  .B .btn-demo { position: static; width: 240px; margin-bottom: 8px; }
+  .phone.B { background: var(--panel); }
+  .phone.B .status, .phone.B .ticker, .phone.B .board { background: var(--bg); }
+  .phone.B .fill-rest { display: none; }
+</style>
+</head>
+<body>
+<main class="page">
+
+<section class="intro">
+  <h1>Desh Chalao: two directions to choose from</h1>
+  <p class="muted">A sketch of the look, not the app. Both are drawn on the PRD's smallest phone: 360 × 640 dp, the LowEnd_A9 emulator. Every word is real game content, in English and Hindi. Pick A or B, or tell me what to change. Only then will I write DESIGN.md.</p>
+
+  <div class="refs">
+    <div class="note">
+      <h3>The bar, part 1: Reigns</h3>
+      <p class="muted">Seen in its Google Play screenshots, 19 Dec 2026.</p>
+      <ul>
+        <li><b>What to match:</b> one decision per screen. The four meters always sit in a fixed band at the top, and the time in power always shows at the bottom.</li>
+        <li><b>Also match:</b> one drawing style for every character (flat, geometric), so the whole game reads as one designed thing.</li>
+        <li><b>Not ours to copy:</b> its typewriter face, dark-brown band with khaki body, meters drawn as icons only, and the binary swipe.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>The bar, part 2: Lapse</h3>
+      <p class="muted">Seen in its Google Play screenshots, 19 Dec 2026.</p>
+      <ul>
+        <li><b>What to match:</b> the card shows which meters a choice will move before you commit. Its question text is large and easy to read at arm's length.</li>
+        <li><b>Also match:</b> greys plus one muted colour per card, so the art never fights the text.</li>
+        <li><b>Not ours to copy:</b> it sells that preview (the Oracle). We show arrows free on every option, PRD rule 12.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>How it should feel</h2>
+  <table class="feel">
+    <tr><th>Feel</th><th>Why (PRD)</th><th>What it changes</th></tr>
+    <tr><td><b>Fair</b></td><td>No hidden dice (rule 7), arrows on every option (rule 12), a warning before every crisis (rule 21). "Unfair deaths" is the genre's #2 complaint.</td><td><b>Density:</b> all four meters always visible. <b>Colour:</b> no option and no side is ever coloured, and the accent never sits on an option (it would recommend one). Warnings use words plus an icon. <b>Type:</b> numbers in tabular figures. <b>Motion:</b> meters visibly move after a decision.</td></tr>
+    <tr><td><b>Quick</b></td><td>First file within 10 seconds (F2); 5 to 10 files a sitting, 10 to 20 seconds each (PRD §3).</td><td><b>Density:</b> one file per screen with no scrolling on 360 × 640. Options are full-width rows at least 48 dp tall. <b>Motion:</b> nothing animates on the repeated path except the meters, at 300 ms or less.</td></tr>
+    <tr><td><b>Local</b></td><td>Hindi from day one; "my state"; rupees in lakh and crore; real Indian institutions explained (PRD §1, §9).</td><td><b>Type:</b> Devanagari sets the line heights; Hindi is never a fallback. <b>References:</b> Indian public life (an office file with a handwritten noting, or a TV results night), never Western stock symbols. <b>Words:</b> lakh and crore, आप in Hindi.</td></tr>
+  </table>
+</section>
+
+<!-- ===================================================== A -->
+<section class="direction">
+  <h2>A. The file on the desk</h2>
+  <p class="idea"><b>The visual idea:</b> each day arrives as one paper file on a grey office desk, with a handwritten noting from whoever brought it.</p>
+
+  <div class="spec">
+    <div>
+      <h3>Colour by role (OKLCH; contrast measured)</h3>
+      <div class="swatches">
+        <div class="sw"><span class="chip-sw" style="background:#E4EBEE"></span><div><b>desk</b><code>oklch(.935 .008 230) · background</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#FAFCFD"></span><div><b>paper</b><code>oklch(.99 .002 230) · file, rows</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#182029"></span><div><b>text</b><code>oklch(.24 .02 250) · 16.0:1 on paper</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#565F65"></span><div><b>text-muted</b><code>oklch(.48 .015 240) · 6.3:1</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#243C59"></span><div><b>ink</b><code>oklch(.35 .06 255) · notings · 11.0:1</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#CCD2D5"></span><div><b>line</b><code>oklch(.86 .008 230) · dividers, rows</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#046C68"></span><div><b>accent</b><code>oklch(.48 .082 190) · primary action only · 6.1:1</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#9A5500"></span><div><b>warning</b><code>oklch(.52 .122 60) · 5.6:1 · words + icon</code></div></div>
+      </div>
+    </div>
+    <div>
+      <h3>Type scale (Roboto for the UI; Kalam for notings only)</h3>
+      <div class="typescale A" style="background:#fff;color:#182029">
+        <div class="ts-row"><small>Noting · Kalam 18/22</small><span style="font:400 18px/22px Kalam,cursive;color:#243C59">Needs your decision today. &nbsp;आज ही आपका फ़ैसला चाहिए।</span></div>
+        <div class="ts-row"><small>Title · Roboto 500 20/26, −1%</small><span style="font:500 20px/26px Roboto,'Noto Sans Devanagari';letter-spacing:-.01em">Ward 14 has no water · वार्ड 14 में पानी नहीं</span></div>
+        <div class="ts-row"><small>Body · 400 15/22 (Hindi 15/24)</small><span style="font:400 15px/22px Roboto">Families are buying water at ₹40 a can.</span></div>
+        <div class="ts-row"><small>Label · 500 13/18</small><span style="font:500 13px/18px Roboto,'Noto Sans Devanagari'">Public Approval · जनसमर्थन</span></div>
+        <div class="ts-row"><small>Number · 500 15/20, tabular</small><span class="num" style="font:500 15px/20px Roboto">54 · 61 · 17 · 58 · ₹2.4 crore</span></div>
+      </div>
+      <p class="muted" style="margin-top:12px">Kalam (Indian Type Foundry, OFL) is a real hand, with Devanagari and Latin. Office files in India carry handwritten notings, so the hand belongs to the subject. It appears on notings only, never on buttons or numbers.</p>
+    </div>
+  </div>
+
+  <div class="phones">
+    <!-- A · Desk, English -->
+    <div class="phone-wrap"><h3>Desk, Day 3 (English)</h3>
+    <div class="phone A">
+      <div class="status"><span class="num">11:58</span><span><span class="ms" style="font-size:16px">signal_cellular_alt</span> <span class="ms" style="font-size:16px">battery_5_bar</span></span></div>
+      <div class="top">
+        <div class="ladder">
+          <span class="rung on"><i></i>MLA</span><span class="rail"></span>
+          <span class="rung"><i></i>CM</span><span class="rail"></span>
+          <span class="rung"><i></i>PM</span>
+        </div>
+        <span class="day num">Day 3 of 48</span>
+        <span class="iconbtn" aria-label="Pause"><span class="ms">pause</span></span>
+      </div>
+      <div class="meters">
+        <div class="meter"><span class="ms">construction</span><span class="name">Development</span><span class="val">54</span><span class="bar"><b style="width:54%"></b></span></div>
+        <div class="meter"><span class="ms">groups</span><span class="name">Public Approval</span><span class="val">61</span><span class="bar"><b style="width:61%"></b></span></div>
+        <div class="meter warn"><span class="ms">handshake</span><span class="name">Party Standing</span><span class="val">17</span><span class="bar"><b style="width:17%"></b></span></div>
+        <div class="meter"><span class="ms">visibility</span><span class="name">Reputation</span><span class="val">58</span><span class="bar"><b style="width:58%"></b></span></div>
+      </div>
+      <div class="warnline"><span class="ms" style="font-size:18px">warning</span>Party Standing is dangerously low</div>
+      <article class="file">
+        <div class="tabline"><span class="tab">File MLA-0012<span class="fund">Fund ₹2.4 crore</span></span><span class="iconbtn" aria-label="More"><span class="ms">more_vert</span></span></div>
+        <h4 class="subject">Ward 14 has no water</h4>
+        <p class="body">The main pipe to Ward 14 burst last week. Families pay ₹40 a can for water. A contractor offers tankers at ₹4 lakh a month.</p>
+        <div class="noting">Needs your decision today. <span class="who">Meera</span></div>
+      </article>
+      <ul class="options">
+        <li class="opt"><span class="t">Hire the private tankers</span><span class="chips"><span class="chip"><span class="ms">arrow_upward</span>Approval</span><span class="chip"><span class="ms">arrow_downward</span>Fund</span></span></li>
+        <li class="opt"><span class="t">Ask the municipality for its tankers</span><span class="chips"><span class="chip"><span class="ms">arrow_upward</span>Approval</span><span class="chip"><span class="ms">arrow_downward</span>Party Standing</span></span></li>
+        <li class="opt"><span class="t">Fix the pipe first, no tankers</span><span class="chips"><span class="chip"><span class="ms">arrow_upward</span>Development</span><span class="chip"><span class="ms">arrow_downward</span>Approval</span></span></li>
+      </ul>
+      <span class="gesture"></span>
+    </div></div>
+
+    <!-- A · Desk, Hindi -->
+    <div class="phone-wrap"><h3>Desk, Day 3 (हिन्दी)</h3>
+    <div class="phone A" lang="hi">
+      <div class="status"><span class="num">11:58</span><span><span class="ms" style="font-size:16px">signal_cellular_alt</span> <span class="ms" style="font-size:16px">battery_5_bar</span></span></div>
+      <div class="top">
+        <div class="ladder">
+          <span class="rung on"><i></i>विधायक</span><span class="rail"></span>
+          <span class="rung"><i></i>सीएम</span><span class="rail"></span>
+          <span class="rung"><i></i>पीएम</span>
+        </div>
+        <span class="day num">दिन 3/48</span>
+        <span class="iconbtn" aria-label="रोकें"><span class="ms">pause</span></span>
+      </div>
+      <div class="meters">
+        <div class="meter"><span class="ms">construction</span><span class="name">विकास</span><span class="val">54</span><span class="bar"><b style="width:54%"></b></span></div>
+        <div class="meter"><span class="ms">groups</span><span class="name">जनसमर्थन</span><span class="val">61</span><span class="bar"><b style="width:61%"></b></span></div>
+        <div class="meter warn"><span class="ms">handshake</span><span class="name">पार्टी में साख</span><span class="val">17</span><span class="bar"><b style="width:17%"></b></span></div>
+        <div class="meter"><span class="ms">visibility</span><span class="name">छवि</span><span class="val">58</span><span class="bar"><b style="width:58%"></b></span></div>
+      </div>
+      <div class="warnline"><span class="ms" style="font-size:18px">warning</span>पार्टी में साख ख़तरनाक रूप से कम है</div>
+      <article class="file">
+        <div class="tabline"><span class="tab">फ़ाइल MLA-0012<span class="fund">निधि ₹2.4 करोड़</span></span><span class="iconbtn" aria-label="और"><span class="ms">more_vert</span></span></div>
+        <h4 class="subject">वार्ड 14 में पानी नहीं</h4>
+        <p class="body" style="line-height:24px">वार्ड 14 की मुख्य पाइपलाइन पिछले हफ़्ते फट गई। परिवार ₹40 की कैन से पानी ख़रीद रहे हैं। एक निजी ठेकेदार ₹4 लाख महीने पर टैंकर देने को तैयार है।</p>
+        <div class="noting">आज ही आपका फ़ैसला चाहिए। <span class="who">मीरा</span></div>
+      </article>
+      <ul class="options">
+        <li class="opt"><span class="t">निजी टैंकर लगवाइए</span><span class="chips"><span class="chip"><span class="ms">arrow_upward</span>जनसमर्थन</span><span class="chip"><span class="ms">arrow_downward</span>निधि</span></span></li>
+        <li class="opt"><span class="t">नगर निगम से टैंकर मँगवाइए</span><span class="chips"><span class="chip"><span class="ms">arrow_upward</span>जनसमर्थन</span><span class="chip"><span class="ms">arrow_downward</span>पार्टी में साख</span></span></li>
+        <li class="opt"><span class="t">पहले पाइप ठीक करवाइए, टैंकर नहीं</span><span class="chips"><span class="chip"><span class="ms">arrow_upward</span>विकास</span><span class="chip"><span class="ms">arrow_downward</span>जनसमर्थन</span></span></li>
+      </ul>
+      <span class="gesture"></span>
+    </div></div>
+
+    <!-- A · Outcome -->
+    <div class="phone-wrap"><h3>Outcome, with the primary action</h3>
+    <div class="phone A">
+      <div class="status"><span class="num">11:58</span><span><span class="ms" style="font-size:16px">signal_cellular_alt</span> <span class="ms" style="font-size:16px">battery_5_bar</span></span></div>
+      <div class="top">
+        <div class="ladder">
+          <span class="rung on"><i></i>MLA</span><span class="rail"></span>
+          <span class="rung"><i></i>CM</span><span class="rail"></span>
+          <span class="rung"><i></i>PM</span>
+        </div>
+        <span class="day num">Day 3 of 48</span>
+        <span class="iconbtn" aria-label="Pause"><span class="ms">pause</span></span>
+      </div>
+      <div class="meters">
+        <div class="meter"><span class="ms">construction</span><span class="name">Development</span><span class="val">54</span><span class="bar"><b style="width:54%"></b></span></div>
+        <div class="meter chg"><span class="ms">groups</span><span class="name">Public Approval</span><span class="val">66</span><span class="bar"><b style="width:66%"></b></span><span class="dl">+5</span></div>
+        <div class="meter warn chg"><span class="ms">handshake</span><span class="name">Party Standing</span><span class="val">13</span><span class="bar"><b style="width:13%"></b></span><span class="dl">−4</span></div>
+        <div class="meter"><span class="ms">visibility</span><span class="name">Reputation</span><span class="val">58</span><span class="bar"><b style="width:58%"></b></span></div>
+      </div>
+      <div class="warnline"><span class="ms" style="font-size:18px">warning</span>Party Standing is dangerously low: 13</div>
+      <article class="outcome">
+        <p class="label">You chose</p>
+        <p class="chosen">Ask the municipality for its tankers</p>
+        <p class="body">Tankers reach Ward 14 by evening. The municipal chairman says you went over his head, and the party has noticed.</p>
+        <div class="noting">Ward 14 has water tonight. <span class="who">Meera</span></div>
+      </article>
+      <div class="primary">Continue to day 4</div>
+      <span class="gesture"></span>
+    </div></div>
+  </div>
+
+  <div class="components A" style="background:transparent">
+    <div class="comp"><h3>Option row states</h3>
+      <ul class="options" style="margin:0;width:300px">
+        <li class="opt"><span class="t">Default</span><span class="chips"><span class="chip"><span class="ms">arrow_upward</span>Approval</span></span></li>
+        <li class="opt pressed"><span class="t">Pressed (on touch-down)</span><span class="chips"><span class="chip"><span class="ms">arrow_upward</span>Approval</span></span></li>
+        <li class="opt disabled"><span class="t">Build a new school wing</span><span class="why">Not enough in the fund</span></li>
+      </ul>
+    </div>
+    <div class="comp"><h3>Primary button states</h3>
+      <div class="primary btn-demo">Continue to day 4</div>
+      <div class="primary btn-demo pressed">Continue to day 4</div>
+      <div class="primary btn-demo disabled">Saving…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== B -->
+<section class="direction">
+  <h2>B. Results night</h2>
+  <p class="idea"><b>The visual idea:</b> your term plays like a TV results night: four big live bars on a dark studio board, with the day's file as the story underneath.</p>
+
+  <div class="spec">
+    <div>
+      <h3>Colour by role (OKLCH; contrast measured)</h3>
+      <div class="swatches">
+        <div class="sw"><span class="chip-sw" style="background:#1B1715"></span><div><b>bg</b><code>oklch(.21 .008 60) · warm charcoal</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#272320"></span><div><b>panel</b><code>oklch(.26 .009 60) · the story</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#322D29"></span><div><b>tile</b><code>oklch(.30 .01 60) · options</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#F1EEE9"></span><div><b>text</b><code>oklch(.95 .008 80) · 15.3:1 on bg</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#AFAAA4"></span><div><b>text-muted</b><code>oklch(.74 .01 70) · 5.9:1 on tile</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#47413D"></span><div><b>line</b><code>oklch(.38 .01 60) · dividers</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#F7B83D"></span><div><b>accent</b><code>oklch(.82 .15 80) · primary only · 9.8:1</code></div></div>
+        <div class="sw"><span class="chip-sw" style="background:#F87B5C"></span><div><b>warning</b><code>oklch(.72 .16 35) · 5.9:1 · words + icon</code></div></div>
+      </div>
+    </div>
+    <div>
+      <h3>Type scale (Roboto for the UI; Teko for numbers and headings)</h3>
+      <div class="typescale" style="background:#1B1715;color:#F1EEE9;border-color:#47413D">
+        <div class="ts-row" style="border-color:#47413D"><small style="color:#AFAAA4">Number · Teko 600 26/24, tabular</small><span class="num" style="font:600 26px/24px Teko">54 · 61 · 17 · 58 · +5 · −4</span></div>
+        <div class="ts-row" style="border-color:#47413D"><small style="color:#AFAAA4">Headline · Teko 600 25/26</small><span style="font:600 25px/26px Teko,'Noto Sans Devanagari'">Ward 14 has no water · वार्ड 14 में पानी नहीं</span></div>
+        <div class="ts-row" style="border-color:#47413D"><small style="color:#AFAAA4">Body · Roboto 400 15/22</small><span style="font:400 15px/22px Roboto">Families are buying water at ₹40 a can.</span></div>
+        <div class="ts-row" style="border-color:#47413D"><small style="color:#AFAAA4">Label · 400 14/18</small><span style="font:400 14px/18px Roboto,'Noto Sans Devanagari';color:#AFAAA4">Public Approval · जनसमर्थन</span></div>
+        <div class="ts-row" style="border-color:#47413D"><small style="color:#AFAAA4">Option · 500 15/20</small><span style="font:500 15px/20px Roboto">Fix the pipe first, no tankers</span></div>
+      </div>
+      <p class="muted" style="margin-top:12px">Teko (Indian Type Foundry, OFL) is a condensed face with Devanagari and Latin, the kind Indian TV results graphics use for big numbers. It's for numbers and headings only, never body text.</p>
+    </div>
+  </div>
+
+  <div class="phones">
+    <!-- B · Desk, English -->
+    <div class="phone-wrap"><h3>Desk, Day 3 (English)</h3>
+    <div class="phone B">
+      <div class="status"><span class="num">11:58</span><span><span class="ms" style="font-size:16px">signal_cellular_alt</span> <span class="ms" style="font-size:16px">battery_5_bar</span></span></div>
+      <div class="ticker">
+        <div class="steps"><span class="step on">MLA</span><span class="step">CM</span><span class="step">PM</span></div>
+        <span class="daynum">Day 3<span>/48</span></span>
+        <span class="iconbtn" aria-label="Pause"><span class="ms">pause</span></span>
+      </div>
+      <div class="board">
+        <div class="row"><span class="name"><span class="ms">construction</span>Development</span><span class="val">54</span><span class="bar"><b style="width:54%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+        <div class="row"><span class="name"><span class="ms">groups</span>Public Approval</span><span class="val">61</span><span class="bar"><b style="width:61%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+        <div class="row warn"><span class="name"><span class="ms">handshake</span>Party Standing<span class="tag"><span class="ms">warning</span>Low</span></span><span class="val">17</span><span class="bar"><b style="width:17%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+        <div class="row"><span class="name"><span class="ms">visibility</span>Reputation</span><span class="val">58</span><span class="bar"><b style="width:58%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+      </div>
+      <section class="story">
+        <div class="from"><span>Meera, your aide · File MLA-0012 · <span class="num">Fund ₹2.4 cr</span></span><span class="iconbtn" aria-label="More"><span class="ms">more_vert</span></span></div>
+        <h4 class="subject">Ward 14 has no water</h4>
+        <p class="body">The main pipe to Ward 14 burst last week. Families buy water at ₹40 a can. A contractor offers tankers for ₹4 lakh a month.</p>
+      </section>
+      <ul class="options">
+        <li class="opt"><span class="t">Hire the private tankers</span><span class="marks"><span class="mark"><span class="ms">arrow_upward</span>Appr.</span><span class="mark"><span class="ms">arrow_downward</span>Fund</span></span></li>
+        <li class="opt"><span class="t">Ask the municipality for its tankers</span><span class="marks"><span class="mark"><span class="ms">arrow_upward</span>Appr.</span><span class="mark"><span class="ms">arrow_downward</span>Party</span></span></li>
+        <li class="opt"><span class="t">Fix the pipe first, no tankers</span><span class="marks"><span class="mark"><span class="ms">arrow_upward</span>Dev.</span><span class="mark"><span class="ms">arrow_downward</span>Appr.</span></span></li>
+      </ul>
+      <div class="fill-rest" style="height:32px"></div>
+      <span class="gesture"></span>
+    </div></div>
+
+    <!-- B · Desk, Hindi -->
+    <div class="phone-wrap"><h3>Desk, Day 3 (हिन्दी)</h3>
+    <div class="phone B" lang="hi">
+      <div class="status"><span class="num">11:58</span><span><span class="ms" style="font-size:16px">signal_cellular_alt</span> <span class="ms" style="font-size:16px">battery_5_bar</span></span></div>
+      <div class="ticker">
+        <div class="steps"><span class="step on">विधायक</span><span class="step">सीएम</span><span class="step">पीएम</span></div>
+        <span class="daynum">दिन 3<span>/48</span></span>
+        <span class="iconbtn" aria-label="रोकें"><span class="ms">pause</span></span>
+      </div>
+      <div class="board">
+        <div class="row"><span class="name"><span class="ms">construction</span>विकास</span><span class="val">54</span><span class="bar"><b style="width:54%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+        <div class="row"><span class="name"><span class="ms">groups</span>जनसमर्थन</span><span class="val">61</span><span class="bar"><b style="width:61%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+        <div class="row warn"><span class="name"><span class="ms">handshake</span>पार्टी में साख<span class="tag"><span class="ms">warning</span>कम</span></span><span class="val">17</span><span class="bar"><b style="width:17%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+        <div class="row"><span class="name"><span class="ms">visibility</span>छवि</span><span class="val">58</span><span class="bar"><b style="width:58%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+      </div>
+      <section class="story">
+        <div class="from"><span>मीरा, आपकी सहायक · फ़ाइल MLA-0012 · <span class="num">निधि ₹2.4 करोड़</span></span><span class="iconbtn" aria-label="और"><span class="ms">more_vert</span></span></div>
+        <h4 class="subject">वार्ड 14 में पानी नहीं</h4>
+        <p class="body" style="line-height:24px">वार्ड 14 की मुख्य पाइपलाइन पिछले हफ़्ते फट गई। परिवार ₹40 की कैन से पानी ख़रीद रहे हैं। ठेकेदार ₹4 लाख महीने पर टैंकर दे रहा है।</p>
+      </section>
+      <ul class="options">
+        <li class="opt"><span class="t">निजी टैंकर लगवाइए</span><span class="marks"><span class="mark"><span class="ms">arrow_upward</span>जन.</span><span class="mark"><span class="ms">arrow_downward</span>निधि</span></span></li>
+        <li class="opt"><span class="t">नगर निगम से टैंकर मँगवाइए</span><span class="marks"><span class="mark"><span class="ms">arrow_upward</span>जन.</span><span class="mark"><span class="ms">arrow_downward</span>साख</span></span></li>
+        <li class="opt"><span class="t">पहले पाइप ठीक करवाइए, टैंकर नहीं</span><span class="marks"><span class="mark"><span class="ms">arrow_upward</span>विकास</span><span class="mark"><span class="ms">arrow_downward</span>जन.</span></span></li>
+      </ul>
+      <div class="fill-rest" style="height:32px"></div>
+      <span class="gesture"></span>
+    </div></div>
+
+    <!-- B · Outcome -->
+    <div class="phone-wrap"><h3>Outcome, with the primary action</h3>
+    <div class="phone B">
+      <div class="status"><span class="num">11:58</span><span><span class="ms" style="font-size:16px">signal_cellular_alt</span> <span class="ms" style="font-size:16px">battery_5_bar</span></span></div>
+      <div class="ticker">
+        <div class="steps"><span class="step on">MLA</span><span class="step">CM</span><span class="step">PM</span></div>
+        <span class="daynum">Day 3<span>/48</span></span>
+        <span class="iconbtn" aria-label="Pause"><span class="ms">pause</span></span>
+      </div>
+      <div class="board">
+        <div class="row"><span class="name"><span class="ms">construction</span>Development</span><span class="val">54</span><span class="bar"><b style="width:54%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+        <div class="row"><span class="name"><span class="ms">groups</span>Public Approval</span><span class="val"><span class="d">+5</span>66</span><span class="bar"><b style="width:66%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+        <div class="row warn"><span class="name"><span class="ms">handshake</span>Party Standing<span class="tag"><span class="ms">warning</span>Low</span></span><span class="val"><span class="d">−4</span>13</span><span class="bar"><b style="width:13%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+        <div class="row"><span class="name"><span class="ms">visibility</span>Reputation</span><span class="val">58</span><span class="bar"><b style="width:58%"></b><span class="zone" style="left:10%"></span><span class="zone" style="left:90%"></span></span></div>
+      </div>
+      <section class="outcome">
+        <p class="label">You chose</p>
+        <p class="chosen">Ask the municipality for its tankers</p>
+        <p class="body" style="font:400 15px/22px Roboto;color:#E6E2DC;margin:0">Tankers reach Ward 14 by evening. The municipal chairman says you went over his head, and the party has noticed.</p>
+        <div class="warnline"><span class="ms" style="font-size:18px">warning</span>Party Standing is dangerously low: 13</div>
+      </section>
+      <div class="fill-rest"></div>
+      <div class="primary">Continue to day 4</div>
+      <span class="gesture"></span>
+    </div></div>
+  </div>
+
+  <div class="components B" style="background:#1B1715;padding:16px;border-radius:8px;margin-top:24px">
+    <div class="comp" style="background:#272320;border-color:#47413D;color:#F1EEE9"><h3>Option tile states</h3>
+      <ul class="options" style="padding:0;width:300px;background:transparent">
+        <li class="opt"><span class="t">Default</span><span class="marks"><span class="mark"><span class="ms">arrow_upward</span>Appr.</span></span></li>
+        <li class="opt pressed"><span class="t">Pressed (on touch-down)</span><span class="marks"><span class="mark"><span class="ms">arrow_upward</span>Appr.</span></span></li>
+        <li class="opt disabled"><span class="t">Build a new school wing<br><small style="font:400 12px/16px Roboto">Not enough in the fund</small></span></li>
+      </ul>
+    </div>
+    <div class="comp" style="background:#272320;border-color:#47413D;color:#F1EEE9"><h3>Primary button states</h3>
+      <div class="primary btn-demo">Continue to day 4</div>
+      <div class="primary btn-demo pressed">Continue to day 4</div>
+      <div class="primary btn-demo disabled">Saving…</div>
+    </div>
+  </div>
+</section>
+
+<section class="direction">
+  <h2>A or B: what you are choosing between</h2>
+  <table class="feel compare">
+    <tr><th></th><th>A. The file on the desk</th><th>B. Results night</th></tr>
+    <tr><td>Density</td><td>Medium. The file is the hero, and the meters are a compact 2 × 2 block.</td><td>Higher. The meters are the hero, as four full-width bars; the file sits underneath.</td></tr>
+    <tr><td>Colour</td><td>Light: cool desk grey and paper, with ink-teal used only on the primary action.</td><td>Dark: warm charcoal, with signal amber used only on the primary action. Dark only; a light version would be a second palette.</td></tr>
+    <tr><td>Type</td><td>Roboto, plus Kalam handwriting for notings.</td><td>Roboto, plus Teko condensed for numbers and headlines.</td></tr>
+    <tr><td>The one motion moment</td><td>On re-election, the ink line draws along the ladder from MLA to CM.</td><td>On re-election, the result bar sweeps to the win line and the CM step lights.</td></tr>
+    <tr><td>Daily motion</td><td>Meters move, under 300 ms; nothing else animates.</td><td>The same.</td></tr>
+    <tr><td>Hindi ladder</td><td colspan="2">Both use the short forms Hindi news uses, विधायक · सीएम · पीएम, so the ladder fits next to the day count on a 360 dp phone. The full titles stay everywhere else. The fluent reviewer confirms (PRD §9).</td></tr>
+    <tr><td>Risk</td><td>Handwriting can look cute if it spreads. Rule: notings only.</td><td>Hindi text is longer, so the story area gets tight on 360 × 640 (see the Hindi phone). The arrow marks beside each option only fit as short labels ("Appr.", "जन."), which is less clear than A's full names. Dark-only screens also need a careful store listing.</td></tr>
+    <tr><td>Best at</td><td>Reading. It feels like real governing work: calm, documentary, trustworthy.</td><td>Stakes. The numbers feel live and the tension of the meters is always in view.</td></tr>
+  </table>
+  <p>Neither direction uses purple, gradients, glass, glow, Inter, Lucide, emoji, pill buttons everywhere, cream with a serif headline, or a tricolour theme. No colour ever marks a side or an option. The single accent sits only on the primary action, so it can't read as a party's colour on the board.</p>
+</section>
+
+</main>
+</body>
+</html>
