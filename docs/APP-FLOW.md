@@ -1,6 +1,6 @@
 # Desh Chalao: App flow
 
-**Version 1.1 · 2026-12-23.** Version 1.1 changes what a cold start opens when the player missed something (§1.1, §1.3). This maps how the app works as an experience. It is built from [PRD.md](PRD.md) v1.1 (§3 core loop, §4 features, §6 screens, §7 rules) and [TRD.md](TRD.md) v1.1 (§7 auth, deep links and cold start).
+**Version 1.2 · 2026-12-23.** Version 1.2 keeps a won career aside, which fixes break B1. Version 1.1 changed what a cold start opens when the player missed something (§1.1, §1.3). This maps how the app works as an experience. It is built from [PRD.md](PRD.md) v1.1 (§3 core loop, §4 features, §6 screens, §7 rules) and [TRD.md](TRD.md) v1.1 (§7 auth, deep links and cold start).
 - **What it changed:** the PRD's screens and features (now **PRD v1.2**) and the TRD's cold-start rules (TRD §7, decision D-18).
 - **If they disagree,** the PRD wins on what a screen does. This file shows how the screens connect.
 
@@ -17,7 +17,7 @@
 | "Couldn't save" said only "Free some space" | It adds **Open storage settings** | A low-end phone with full storage is the commonest real failure (we hit it ourselves on the test emulator) |
 | A replay asks for the state and name again | A replay **pre-selects the last state and name** | A replay takes 3 taps, not 5 |
 | Settings and About both listed Privacy, Terms, Credits and Contact | Settings has **one** "About, privacy and contact" row | One place for each thing |
-| — | **New open question (PRD §10 #11):** keep a won career aside while playing again? | Today, winning and then replaying destroys the win (break B1) |
+| Winning and then replaying destroyed the win | **The latest win is kept aside** while a new career is played (PRD v1.4, rule 1; decided 2026-12-23) | Break B1 |
 
 ---
 
@@ -41,7 +41,7 @@ flowchart TD
   LANG --> NEW
   HOME --> NEW
   HOME -->|"Continue"| DESK
-  HOME -->|"Continue, won career"| RESULT["Term result"]
+  HOME -->|"Continue, or a win kept aside"| RESULT["Term result"]
   HOME --> SET["Settings"]
   HOME --> ABOUT["About"]
   NEW -->|"Start"| DESK
@@ -98,7 +98,8 @@ What *can* happen is a cold start in an unusual state. Every case, and where it 
 | The settings are lost, but the career is fine | **Language**, then straight to the **Desk** | A living career must never be offered New career (EDGE-CASES.md, SAVE-2) |
 | Android killed the app while a dialog was open (Pause, goal panel) | The screen underneath, with the dialog closed | Dialogs are never restored, on purpose (TRD §7) |
 | Career ended (crisis or defeat), and the player saw it | **Home**, with New career as the main button | Nothing to continue |
-| Career won, waiting for the CM level | **Home**, with Continue → Term result | See break B1 |
+| Career won, waiting for the CM level | **Home**, with Continue → Term result | New career keeps the win aside |
+| A win kept aside, whatever the current career is | Where the current career says. Home shows "Re-elected in ‹state›" → Term result | A win aside never changes where the app opens |
 | The save is damaged | **Save recovery** dialog over Home | Never silently replaced (rule 28) |
 | The save came from a newer app (a phone backup restored onto an older install) | **Newer save** dialog. Its only actions are "Update" (opens the Play listing) and "Close" | An older app must not touch it (rule 29). A deliberate dead end (D2) |
 | Today's file was withdrawn by an update | **Desk** with the "File withdrawn" dialog, then a new file for the same day | Rule 17 |
@@ -166,17 +167,17 @@ Android's back button and gesture. Back never undoes a decision (rule 13) and ne
 |---|---|---|---|---|---|---|---|---|
 | 1 | Language | Nothing | Replace (cold start, no language); skipped if only one language ships | Splash while fonts and content load (≤ 3 s target) | — | Content won't load → Something went wrong | Works offline | — |
 | 2 | New career | Nothing | Replace (router, or Start over); push (Home, Term result, Crisis ending) | None; the lists ship in the app | Never; 28 states and the names always exist | — | Works offline | A state or name can't vanish (IDs are permanent). If a pre-selected name were ever missing, the first in the list is chosen |
-| 3 | Home | Nothing | Replace (router; Quit to Home); back from game screens | None | No career → no Continue; New career is the main button | Damaged save → Save recovery first; newer save → Newer save | Works offline | Career erased → no Continue |
+| 3 | Home | Nothing | Replace (router; Quit to Home); back from game screens | None | No career → no Continue; New career is the main button. No win kept aside → no "Re-elected" row | Damaged save → Save recovery first; newer save → Newer save | Works offline | Career erased → no Continue |
 | 4 | Desk | A career in progress | Replace (router, Start, Continue) | None; saving takes ≤ 150 ms with no spinner | Never; every day has a file | Couldn't save → dialog with Open storage settings | Works offline | Today's file withdrawn → File withdrawn dialog, then a new file for the same day |
 | 5 | Outcome | A career in progress | Replace (tap an option) | None | — | None: the decision is saved before it shows | Works offline | — |
 | 6 | Explainer | A career in progress | Replace (Continue, when due and explainers are on) | None | — | Source link: the browser shows its own error | Text works offline; the source link needs internet | Withdrawn explainer → never shown, and Continue goes to the next day |
-| 7 | Term result | A finished term | Replace (Continue after day 48); Home → Continue (won) | None | — | — | Works offline | — |
+| 7 | Term result | A finished term | Replace (Continue after day 48); Home → Continue (won), or a win kept aside | None | — | — | Works offline | — |
 | 8 | Crisis ending | A career ended in a crisis | Replace (Continue after a meter hits its edge) | None | — | — | Works offline | — |
 | 9 | Settings | Nothing | Push (Home, Pause) | None | Defaults: sound on, music on, Normal text, explainers on | Erase fails → "Couldn't erase. Try again." | Works offline | — |
 | 10 | About (Privacy text, Terms, Credits, Contact & grievance, Report a wrong fact, version) | Nothing | Push (Home, Settings) | None | — | No email app or browser → dialog with Copy | In-app text works offline; web links need internet | — |
 | D1 | Pause | A career in progress | Modal (pause button; back on Desk or Outcome) | — | — | — | — | Career erased from Settings → the whole stack resets to Language |
 | D2 | Next-rung goal | A career in progress | Modal (tap the ladder strip) | — | — | — | — | — |
-| D3 | New career confirm | A career in progress or won | Modal (Start on New career) | — | — | — | — | — |
+| D3 | New career confirm | A career in progress, or a new win while an older one is kept aside | Modal (Start on New career) | — | — | — | — | — |
 | D4 | Erase confirm | Nothing | Modal (Settings) | — | — | — | — | — |
 | D5 | Save recovery | A damaged save | Modal (router) | — | No backup → only "Start over" | — | — | — |
 | D6 | Newer save | A save from a newer app | Modal (router) | — | — | — | Update needs internet (Play listing) | — |
@@ -231,8 +232,8 @@ Android's back button and gesture. Back never undoes a decision (rule 13) and ne
 | 2 | **Outcome:** the meter hits 0 or 100 | Continue (**tap 2**) | — | — |
 | 3a | **Crisis ending:** the story, plus the cause: "Public Approval fell to 0. You were warned on Day 21." | **Tap 3:** "Start a new career" (or Home) | **"That was unfair"** is complaint #2 (205 people). Naming the warning day answers it (rule 21 guarantees there was one) | — |
 | 3b | **Term result, lost:** "Defeated", with the record against the rule (e.g. Party Standing 38 when 55 was needed) | **Tap 3:** New career (or Home) | **"Why did I lose?"** The numbers answer it, and they're the same rule the goal panel always showed (rule 7) | — |
-| 3c | **Term result, won:** "You've been re-elected. The CM level arrives in a free update, and your record carries over." | Home, or New career | **"So what now?"** There's no forward move with this career (**break B1**) | **New career destroys the win** (rule 1). The confirmation warns, but the player must choose between waiting and losing the win. Many will just leave |
-| 4 | **New career,** with the last state and name pre-selected; no banner; no confirmation after a crisis or defeat (nothing to lose) | **Tap 4:** "Start in ‹state›" (or pick another state first) | — | After a win, the confirmation shows: "Your re-elected career will end and won't carry into the CM level." |
+| 3c | **Term result, won:** "You've been re-elected. The CM level arrives in a free update, and your record carries over." | Home, or New career | **"So what now?"** The CM level isn't here yet. New career starts another one, and the win is kept aside for the update | Nothing is lost, unless an older win is already aside: then a confirmation names both (rule 1) |
+| 4 | **New career,** with the last state and name pre-selected; no banner; no confirmation after a crisis or defeat (nothing to lose) | **Tap 4:** "Start in ‹state›" (or pick another state first) | — | After a second win, the confirmation shows: "You can keep one win for the CM level. Your win in ‹new state› will replace your win in ‹old state›. This can't be undone." |
 | 5 | Desk, Day 1 | **Tap 5:** an option. **The core action is done again** | — | — |
 
 **Taps from the ending screen to the next decision: 3** (New career, Start, option). It was 6: New career, state, Start, confirmation, intro, option.
@@ -285,7 +286,7 @@ Nothing else asks first: no sign-up, no permissions, no age question, no consent
 
 | # | Where | What happens | Fix |
 |---|---|---|---|
-| **B1** | **A won career** (Term result → Home → Continue → Term result …) | No forward move: the game waits for the CM update. Playing again means ending the win the CM level was meant to continue | **Needs your decision: PRD §10 #11.** Recommended: keep the latest won career aside, so New career doesn't destroy it. That changes rules 1 and 6 and the save format, so decide before the save format is built. Until then, the confirmation warns plainly |
+| **B1** | **A won career** (Term result → Home → Continue → Term result …) | No forward move with that career: it waits for the CM update. Playing again used to end it | **Fixed (decided 2026-12-23):** the latest win is kept aside, and New career starts beside it (PRD rule 1) |
 | D2 | **Newer save** (a backup restored onto an older install) | Can't continue until updated; deliberate, to protect the save (rule 29) | "Update" opens the Play listing; "Close". Kept as it is |
 | D3 | **Union-territory players** in New career | Their place isn't on the list | Fixed: the line under the list explains why, and they can pick any state |
 | D4 | **Storage full** (Couldn't save) | The forward action depends on the player freeing space | Fixed: Open storage settings, then Try again |
@@ -308,7 +309,7 @@ So "why do we need this?" never comes up. If reminders ever come, the notificati
 
 | Break | Journey | Severity | Status |
 |---|---|---|---|
-| B1: winning, then playing again, destroys the win | 3 | **High:** it hits exactly the players who liked the game | Open: PRD §10 #11 |
+| B1: winning, then playing again, destroys the win | 3 | **High:** it hits exactly the players who liked the game | Fixed: the win is kept aside (PRD rule 1) |
 | Desk overload on small screens in Hindi | 1, 2 | High | Fixed: Desk and Outcome split |
 | 6 taps to the first decision | 1 | Medium | Fixed: 4 taps |
 | Union-territory players find no place | 1 | Medium | Fixed: explanation line |

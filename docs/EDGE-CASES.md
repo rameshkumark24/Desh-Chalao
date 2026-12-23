@@ -1,6 +1,6 @@
 # Desh Chalao: Edge cases
 
-**Version 1.0 · 2026-12-23.** Everything that can go wrong with this app, ranked, each with a way to prove it's handled. Built from [PRD.md](PRD.md), [TRD.md](TRD.md), [APP-FLOW.md](APP-FLOW.md), [RESEARCH.md](RESEARCH.md) and [DESIGN.md](DESIGN.md).
+**Version 1.1 · 2026-12-23.** Everything that can go wrong with this app, ranked, each with a way to prove it's handled. Built from [PRD.md](PRD.md), [TRD.md](TRD.md), [APP-FLOW.md](APP-FLOW.md), [RESEARCH.md](RESEARCH.md) and [DESIGN.md](DESIGN.md).
 - **Building a slice?** Find your slice number in the [ranking](#the-ranking), build what each item asks for, and run its **Prove it** before calling the slice done.
 - **If this file and the PRD disagree,** the PRD wins.
 - **Nothing here has been run on a phone.** No screens exist yet. These come from the docs, the installed library code, Google's pages and small simulations. An item says so where it rests on memory or on reading code alone.
@@ -41,16 +41,18 @@
 
 ---
 
-## Decisions needed
+## Decided on 2026-12-23
 
-| Item | The question | Recommended | Needed before |
+The developer said yes to all six. The PRD holds the rules now.
+
+| Item | The question | The answer | It shapes |
 |---|---|---|---|
-| END-2 | Keep a won career aside, so playing again doesn't destroy it? (PRD §10 #11) | **Yes** | The save format, slice 6 |
-| DATA-4 | Never draw a file where every option ends the career? (#12) | **Yes** | The engine, slices 4–5 |
-| DECK-1 | At least N + 1 recurring files that fit every state? (#13) | **Yes: N = 7 with 8 files to start** | The content, slices 14–16 |
-| INPUT-8 | First names only on New career, no surnames? (#14) | **Yes** | The content |
-| TEXT-8 | Say just पार्टी in Hindi, not आपकी पार्टी? (#15) | **Yes**, with the Hindi reviewer | The content |
-| WORLD-5 | Launch before, during or after the early-2027 state elections? | **Closed test during, public launch after the last result** | The release date, slice 18 |
+| END-2 | Keep a won career aside, so playing again doesn't destroy it? | **Yes:** the latest win, one at most (PRD rule 1) | The save format, slice 6 |
+| DATA-4 | Never draw a file where every option ends the career? | **Yes** (rule 15) | The engine, slices 4–5 |
+| DECK-1 | At least N + 1 recurring files that fit every state? | **Yes: N = 7 with 8 files to start** (rule 16) | The content, slices 14–16 |
+| INPUT-8 | First names only on New career, no surnames? | **Yes** (rule 39) | The content |
+| TEXT-8 | Say just पार्टी in Hindi, not आपकी पार्टी? | **Yes,** once the Hindi reviewer agrees (§9) | The content |
+| WORLD-5 | Launch before, during or after the early-2027 state elections? | **Closed test during, public launch after the last result** (C14) | The release date, slice 18 |
 
 **Quick jobs only the developer can do:**
 - Switch off Issues and Wiki on GitHub, and limit pull requests to collaborators (ABUSE-3).
@@ -529,7 +531,7 @@ One career, one phone, one writer. The races left are between the player's finge
 - **Trigger:** Public Approval is at 3, and every option the player can afford lowers it by 5.
 - **If unhandled:** The warning rule is satisfied, but there was no way out. "Unfair deaths" is the genre's second-biggest complaint (205 people, IDEA.md).
 - **Should:** The draw skips a file when every option the player can pick would end the career that day. A follow-up like that waits a day. If no other file is left, it comes anyway, because every day needs a file (DECK-1).
-- **Fix:** Client: the draw inside `decide`. **Needs your yes** (PRD §10 #12).
+- **Fix:** Client: the draw inside `decide` (PRD rule 15, TRD D-27).
 - **Prove it:** Simulator: count the careers that ended on a day with no way out. Pass: 0 in 10,000. Test: a save at Approval 3 with one fatal file and one safe file always gets the safe one.
 
 ### DATA-5: Every career is the same career
@@ -633,7 +635,7 @@ No screen has a text field, so a player can't type anything. The app's real inpu
 - **Trigger:** A name offered on New career belongs to a sitting MLA, or its surname points to a caste or religion.
 - **If unhandled:** "Defeated", in a real MLA's name, in a screenshot. It breaks rules 39 and 40, and Play's rule against impersonation.
 - **Should:** First names only, each one searched with "MLA" and "विधायक" before it's added.
-- **Fix:** Build check: each name needs a searched-on date and a reviewer. You: the search. **First names only needs your yes** (PRD §10 #14).
+- **Fix:** Build check: each name needs a searched-on date and a reviewer. You: the search (PRD rule 39).
 - **Prove it:** Test: a name without a date fails. By hand: someone who didn't write the list searches five names at random.
 
 ## 7. Device
@@ -1013,7 +1015,7 @@ The files are the game. When the deck misbehaves there's no crash to report, jus
 - **Trigger:** Around Day 40 every one-off file has been seen, the few recurring files were all seen in the last N days, and some files don't fit the state.
 - **If unhandled:** The Desk has no file for the day, and the career can't go on. I simulated it with 40 files: with 5 recurring files and N = 10, 71% of careers run dry, around Day 46. In a state that matches none of 8 regional files, all of them do.
 - **Should:** A file every day, guaranteed by a count: **at least N + 1 recurring files that fit every state and need no earlier choice.** At most N files can have been seen in the last N days, so one is always free. That's 8 files for N = 7, or 11 for N = 10.
-- **Fix:** Build check: the validator counts them. Client: a last resort after a withdrawal: the recurring file seen longest ago. **The count needs your yes** (PRD §10 #13).
+- **Fix:** Build check: the validator counts them. Client: a last resort after a withdrawal: the recurring file seen longest ago (PRD rules 15 and 16, TRD D-27).
 - **Prove it:** Test: N recurring files fail the build and N + 1 pass. Simulator: 10,000 careers in each state, no empty day. My quick run agrees: with only recurring files left, N of them always ran dry and N + 1 never did.
 
 ### DECK-2: Two follow-ups fall due together, or one never comes
@@ -1177,7 +1179,7 @@ Hindi is half the product, and you can't see its mistakes in an English test.
 - **Trigger:** The PRD's Hindi for "Your Party" is आपकी पार्टी. It would appear in many files on the Desk.
 - **If unhandled:** It can be read as "AAP's party". There's also a registered Aapki Apni Party (Peoples), and AAP itself went to court over that name because voters might confuse the two ([Business Standard, AAP]). That's the lookalike rule 39 forbids. अपनी पार्टी and अपना दल don't help: both are real parties too (from memory).
 - **Should:** Hindi says just पार्टी, as in "पार्टी के वरिष्ठ नेता". English keeps "Your Party".
-- **Fix:** You and the Hindi reviewer: settle the word before the first file is written. **Needs your yes** (PRD §10 #15). Build check: आपकी पार्टी joins the never-use list.
+- **Fix:** You and the Hindi reviewer: settle the word before the first file is written. The developer agreed on 2026-12-23; the reviewer's yes is still needed (PRD §10 #15). Build check: आपकी पार्टी joins the never-use list.
 - **Prove it:** Test: a file containing it fails. By hand: three Hindi readers read two files and say which party the player belongs to. Pass: nobody names a real one.
 
 ## 13. Winning, losing and coming back ⭐ added
@@ -1200,9 +1202,9 @@ A career ends once, in seconds, after 48 days of play. It's the moment players r
 
 - **Trigger:** The player wins the term and wants another go while waiting for the CM level.
 - **If unhandled:** New career warns them, but the choice is to wait for months or lose the win. The best players get the worst deal (APP-FLOW.md, break B1).
-- **Should:** Recommended: the last won career is kept aside, and a new one is played beside it.
-- **Fix:** Client: a second file next to the career, in the same format. **Needs your decision** (PRD §10 #11), because it changes rules 1 and 6.
-- **Prove it:** By hand: win, start again, lose, go Home. Pass: Home still offers the won career.
+- **Should:** The latest won career is kept aside, and a new one is played beside it. Only one win is kept: a second one replaces it, after a confirmation that names both.
+- **Fix:** Client: a second file next to the career, in the same format (PRD rule 1, TRD D-26).
+- **Prove it:** By hand: win, start again, lose, go Home. Pass: Home still offers the won career. Win a second time and start again. Pass: the dialog names both wins, and Cancel keeps both. Test: the copy to the second file fails → nothing changes, and the win is still there.
 
 ### END-3: The win disappears with the phone
 
@@ -1250,7 +1252,7 @@ A career ends once, in seconds, after 48 days of play. It's the moment players r
 
 - **Trigger:** The phone is shared, and someone else taps New career.
 - **If unhandled:** The first player's Day 40 is gone for good.
-- **Should:** Accepted for v1: the confirmation names the career, and Cancel is the safe button. If END-2 is approved, keeping more than one career becomes easy to add later.
+- **Should:** Accepted for v1: the confirmation names the career, and Cancel is the safe button. Keeping a won career aside (END-2) also makes a second career easier to add later.
 - **Fix:** Client: the confirmation, already in PRD F4.
 - **Prove it:** By hand: on Day 40, tap New career, pick a state, tap Start. Pass: the dialog names the state and the day.
 
@@ -1314,9 +1316,9 @@ The game is offline, but it's about a country that isn't. States get renamed, la
 
 - **Trigger:** Uttar Pradesh, Punjab, Uttarakhand, Goa and Manipur are expected to vote in February and March 2027 ([News24]; no official dates yet). About 11 weeks of building from today ends in March.
 - **If unhandled:** Interest in election games peaks, and so does suspicion: a Term result read as news (ABUSE-1), bias claims, a stricter reviewer.
-- **Should:** You choose the week on purpose. Nothing in the listing, an update or a post mentions a real election.
-- **Fix:** You: look up the Election Commission's dates before setting the release date. My advice: run the closed test during the elections and go public after the last result.
-- **Prove it:** By hand: the release checklist holds the dates and your choice, and someone else reads the store text looking for any real election.
+- **Should:** The closed test runs during the elections, and the public launch comes after the last result (decided 2026-12-23, PRD C14). Nothing in the listing, an update or a post mentions a real election.
+- **Fix:** You: look up the Election Commission's dates before setting the test's start and the release date.
+- **Prove it:** By hand: the release checklist holds the election dates, and the release date is after the last one. Then someone else reads the store text looking for any real election.
 
 ## 15. Building, releasing and running it alone ⭐ added
 
