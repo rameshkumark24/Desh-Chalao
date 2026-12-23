@@ -1,6 +1,6 @@
 # Desh Chalao: App flow
 
-**Version 1.0 · 2026-12-10.** This maps how the app works as an experience. It is built from [PRD.md](PRD.md) v1.1 (§3 core loop, §4 features, §6 screens, §7 rules) and [TRD.md](TRD.md) v1.1 (§7 auth, deep links and cold start).
+**Version 1.1 · 2026-12-23.** Version 1.1 changes what a cold start opens when the player missed something (§1.1, §1.3). This maps how the app works as an experience. It is built from [PRD.md](PRD.md) v1.1 (§3 core loop, §4 features, §6 screens, §7 rules) and [TRD.md](TRD.md) v1.1 (§7 auth, deep links and cold start).
 - **What it changed:** the PRD's screens and features (now **PRD v1.2**) and the TRD's cold-start rules (TRD §7, decision D-18).
 - **If they disagree,** the PRD wins on what a screen does. This file shows how the screens connect.
 
@@ -33,7 +33,9 @@ flowchart TD
   ROUTE -->|"no language yet"| LANG["Language"]
   ROUTE -->|"language set, no career yet"| NEW["New career"]
   ROUTE -->|"career in progress"| DESK["Desk: today's file"]
-  ROUTE -->|"career ended, or won"| HOME["Home"]
+  ROUTE -->|"ended or won, already seen"| HOME["Home"]
+  ROUTE -->|"ended or won, not seen yet"| UNSEEN["Crisis ending or Term result first"]
+  UNSEEN --> HOME
   ROUTE -.->|"save damaged"| REC["Save recovery"]
   ROUTE -.->|"save from a newer app"| NEWER["Newer save"]
   LANG --> NEW
@@ -91,9 +93,11 @@ What *can* happen is a cold start in an unusual state. Every case, and where it 
 | First ever, or after "Erase all progress" | **Language** | No language is stored |
 | Language chosen, but the app closed before Start | **New career**, with the welcome banner still showing | No career yet. The banner isn't marked seen until Start |
 | A career in progress, including after Android killed the app | **Desk**, same day, same file | The save holds today's file (TRD §3) |
-| Android killed the app while an Outcome was showing | **Desk, next day,** with "Yesterday: ‹consequence›" once | The decision was saved before the Outcome showed. The line rebuilds what the player missed from `lastDecision` |
+| Android killed the app while an Outcome was showing | The **Explainer** first if one was due, then the **Desk, next day,** with "Yesterday: ‹consequence›" once | The decision was saved before the Outcome showed. The save also remembers which decision's screens were finished (`seenSeq`, TRD D-21), so nothing is missed or shown twice |
+| Android killed the app on the last Outcome of a career | **Crisis ending** or **Term result**, then Home | Otherwise the player would never learn how the career ended (EDGE-CASES.md, LIFE-1) |
+| The settings are lost, but the career is fine | **Language**, then straight to the **Desk** | A living career must never be offered New career (EDGE-CASES.md, SAVE-2) |
 | Android killed the app while a dialog was open (Pause, goal panel) | The screen underneath, with the dialog closed | Dialogs are never restored, on purpose (TRD §7) |
-| Career ended (crisis or defeat) | **Home**, with New career as the main button | Nothing to continue |
+| Career ended (crisis or defeat), and the player saw it | **Home**, with New career as the main button | Nothing to continue |
 | Career won, waiting for the CM level | **Home**, with Continue → Term result | See break B1 |
 | The save is damaged | **Save recovery** dialog over Home | Never silently replaced (rule 28) |
 | The save came from a newer app (a phone backup restored onto an older install) | **Newer save** dialog. Its only actions are "Update" (opens the Play listing) and "Close" | An older app must not touch it (rule 29). A deliberate dead end (D2) |
@@ -126,7 +130,7 @@ Android's back button and gesture. Back never undoes a decision (rule 13) and ne
 | **New career**, first run | Goes back to Language | So a wrong language choice can be fixed |
 | **New career**, otherwise | Goes back to where it came from (Home, Term result or Crisis ending) | — |
 | **Home** | Leaves the app | It's the root |
-| **Desk** | Opens **Pause** | Never leaves by accident, and never undoes |
+| **Desk** | Opens **Pause**. While a decision is saving, too: the decision still counts | Never leaves by accident, and never undoes |
 | **Outcome** | Opens **Pause** | The decision is already saved; back can't take it back |
 | **Explainer** | Continues to the next day, like Continue | It's read-only |
 | **Term result** | Goes to Home | The term is over; there's no Desk to return to |

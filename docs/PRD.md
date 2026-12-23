@@ -1,6 +1,6 @@
 # Desh Chalao: Product Requirements
 
-**Version 1.2 · 2026-12-10.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md); how the screens connect is in [APP-FLOW.md](APP-FLOW.md). Read it before touching code.
+**Version 1.3 · 2026-12-23.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md), how the screens connect is in [APP-FLOW.md](APP-FLOW.md), how they look is in [DESIGN.md](DESIGN.md), and what can go wrong is in [EDGE-CASES.md](EDGE-CASES.md). Read it before touching code.
 - **It stands alone.** [IDEA.md](IDEA.md), [RESEARCH.md](RESEARCH.md) and [COMPETITORS.md](COMPETITORS.md) are the background it was built from. Where a reason lives there, it's cited as I§, R§ or C§.
 - **If they disagree, this file wins.** Change this file first, then the code.
 - **What vs how:** this file holds the what and the why. How it is built belongs in the TRD.
@@ -86,10 +86,10 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
   - **The welcome banner** sits at the top of New career, in the chosen language: "Fictional people and parties. Real institutions, explained with sources. Not affiliated with any government. No ads. No timers. Nothing to pay to keep going." It shows on first run only.
   - **Start leads straight to Day 1** on the Desk. An intro banner there reads "You've won your Assembly seat in ‹state›. Now the work begins."
   - **On Day 1,** up to three one-line hints appear once each: how to decide, what the arrows mean, and "Tap the ladder to see how to become CM".
-  - **On a relaunch,** the app opens straight on the Desk when a career is in progress, and on Home otherwise.
+  - **On a relaunch,** the app opens straight on the Desk when a career is in progress, and on Home otherwise. An explainer, an ending or a Term result the player hasn't seen yet opens first.
 - **Acceptance:**
   - Given a fresh install on a 2–3 GB phone, when a tester taps straight through (language → a state → Start), then the first file is on screen within **10 seconds** of the language screen appearing. Time it with a stopwatch. That's three taps; the first decision is the fourth.
-  - Given a career in progress, when the app launches again, then it opens on the Desk at the same day and file. With no career in progress, it opens on Home. The welcome text stays readable in About.
+  - Given a career in progress, when the app launches again, then it opens on the Desk at the same day and file. With no career in progress, it opens on Home. If the career ended but its ending or Term result was never seen, that screen opens first. The welcome text stays readable in About.
   - Given a hint has been shown, when the same situation comes up again, then the hint does not reappear, in this career or later ones.
 - **When it fails:** nothing to fail beyond F11's save errors.
 - **Does not:**
@@ -114,9 +114,9 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
   - **Name:** a name row shows a pre-selected fictional name, with "Change".
   - **Choosing a state** only highlights it. The button then reads **"Start in ‹state›"**, and it leads straight to Day 1 on the Desk (F2).
   - **On a replay,** the last state and name are pre-selected.
-  - **Below the list:** "Delhi, Puducherry, Jammu & Kashmir and other union territories aren't in this version: their governments work differently."
+  - **Always in view, above the Start button:** "Delhi, Puducherry, Jammu & Kashmir and other union territories aren't in this version: their governments work differently."
 - **Acceptance:**
-  - Given the state list, then it holds exactly the 28 states, in the chosen language, and tapping a letter jumps to it.
+  - Given the state list, then it holds exactly the 28 states under their current official names (Kerala has been Keralam since 25 August 2026), in the chosen language. Tapping a letter jumps to it, and every letter shown has a state.
   - Given a state is tapped, then nothing starts until "Start in ‹state›" is tapped.
   - Given the name row, then a name is already selected, and the player can pick any other from the list.
   - Given the current career is in progress or won, when Start is tapped, then a confirmation names it, with Cancel as the default, and only "End it and start" goes on:
@@ -153,11 +153,11 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
   - Given two fast taps (on one option or two), then only the first counts.
   - Given an option costs more than the fund holds, then it is shown as unavailable with "Not enough in the fund" and can't be chosen. At least one option is always available.
   - Given the player leaves the app mid-file and returns, minutes or weeks later, then the same file and options are on screen.
-  - Given the app was closed while an Outcome showed, when it reopens, then the next day's file shows with "Yesterday: ‹consequence›" once.
+  - Given the app was closed while an Outcome showed, when it reopens, then an explainer that was due shows first, and the next day's file shows with "Yesterday: ‹consequence›" once.
   - Given back is pressed on the Desk or the Outcome, then Pause opens; nothing is undone.
-- **When it fails:** if the decision can't be saved (for example, the phone's storage is full), a dialog says "Couldn't save your decision. Free some space and try again." It has two buttons: **Open storage settings** (Android's own screen; no permission needed) and **Try again**. The decision doesn't count until it is saved.
+- **When it fails:** if the decision can't be saved (for example, the phone's storage is full), a dialog says "Couldn't save your decision. Free some space and try again." It has two buttons: **Open storage settings** (Android's own screen; no permission needed) and **Try again**. The decision doesn't count until it is saved. A failed save anywhere else (Start, the language, a setting) says "Couldn't save. Free some space and try again."
 - **Does not:**
-  - show how big an effect is (direction only);
+  - show how big an effect is before the decision (direction only);
   - show future files;
   - undo a decision;
   - run any timer;
@@ -179,7 +179,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 - **Acceptance:**
   - Given a meter enters its warning zone, then the Desk shows a line naming the meter and the edge it's near (e.g. "Public Approval is dangerously low"), and the line is readable without colour.
   - Given a meter outside its warning zone, when any option is chosen, then that meter cannot reach 0 or 100 that day. It stops inside the zone, and the warning shows.
-  - Given a meter reaches 0 or 100, then after the Outcome's Continue the matching ending shows. It names the meter and the day its warning first showed (e.g. "Public Approval fell to 0. You were warned on Day 21."). The career is over, and the ending offers New career and Home.
+  - Given a meter reaches 0 or 100, then after the Outcome's Continue the matching ending shows. It names the meter and the day its warning first showed (e.g. "Public Approval fell to 0 on Day 23. You were warned on Day 21."). The career is over, and the ending offers New career and Home.
   - Across thousands of simulated careers, no crisis ending happens without a warning the day before or earlier.
 - **Does not:** end a career without warning. Whether an empty fund ends a career is open (§10). Until it's decided, an empty fund only makes costly options unavailable.
 
@@ -208,7 +208,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 
 ### F10. Term result
 - **Does:** after day 48's Outcome, one Term result screen judges the record against the goal-panel rule and shows the numbers the rule used. This one screen replaces the earlier separate Election, "To be continued" and defeat screens.
-  - **Won:** "You've been re-elected. The CM level arrives in a free update, and your record carries over." It offers Home and New career, and the career is kept for that update.
+  - **Won:** "You've been re-elected. The CM level arrives in a free update, and your record carries over. Keep the game installed: your career is stored on this phone." It offers Home and New career, and the career is kept for that update.
   - **Lost:** "Defeated", with the record against the rule. It offers New career and Home, and the career has ended.
 - **Acceptance:**
   - Given day 48 is decided, then after the Outcome's Continue the Term result shows the result and the numbers behind it.
@@ -248,7 +248,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 - **Acceptance:**
   - Given any toggle is changed, then it takes effect at once and survives a restart.
   - Given Large text, then the text in files and options is at least 25% bigger, and nothing is cut off or overlapping on the smallest test phone.
-  - Given Erase all progress, then a confirmation says "Erase your career and settings? This can't be undone.", with Cancel as the default. Confirming returns the app to its first-run state, so the language screen shows on the next launch.
+  - Given Erase all progress, then a confirmation says "Erase your career and settings? This can't be undone.", with Cancel as the default. Confirming returns the app to its first-run state, and the Language screen opens at once.
 - **Does not:** offer haptics (later; they need a phone permission), notifications, an account or cloud sync.
 
 ### F13. About, contact and grievance
@@ -265,7 +265,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 - **Acceptance:**
   - Given airplane mode, when Privacy is opened, then the full text shows.
   - Given Contact & grievance, then the name, designation, email, both timelines and both notice lines are visible without scrolling past anything else.
-  - Given Credits, then every library, font, icon set and sound used is listed with its licence: React Native and Expo (MIT), each game-icons.net author (CC BY 3.0), Noto fonts (OFL), and so on.
+  - Given Credits, then every library, font, icon set and sound used is listed with its licence: React Native and Expo (MIT), Material Symbols (Apache 2.0), the fonts Roboto, Noto Sans Devanagari and Kalam (OFL), and so on.
 - **When it fails:** with no email app or browser, the address or link shows as text with a Copy button.
 - **Does not:** contain a form, or collect anything. Writing happens in the player's own email app.
 
@@ -417,22 +417,24 @@ Their empty states:
 ### 7.2 Files and options
 9. **Every file has 2 or 3 options.** Every option changes something, and every option costs something: a meter falls, money is spent or a person is upset. The only exception is a file marked as a reward. No option is a free win.
 10. **At least one option in every file costs no money,** so the player is never stuck.
-11. **An option that costs more than the fund holds can't be chosen,** and says why. The fund never goes below 0.
+11. **An option that costs more than the fund holds can't be chosen,** and says why. Spending exactly all of it is allowed. The fund never goes below 0.
 12. **Arrows:** each option shows ↑ or ↓ for every meter and for the fund it changes, giving direction only, never size. No arrow means no change. Arrows are always shown, for everyone, and never sold.
 13. **A decision is final.** There is no undo and no replaying a day.
-14. **A tap on an option counts once.** Double taps, taps during the animation, and a crash right after a tap never apply a decision twice or half.
-15. **Drawing the day's file:** a chain follow-up that is due comes first. Otherwise the file is drawn at random from the eligible files. A file is eligible when:
+14. **A tap on an option counts once.** Double taps, taps during the animation, and a crash right after a tap never apply a decision twice or half. Every new screen also ignores touches for its first 350 ms, so a double tap on Continue can't decide the next file.
+15. **Drawing the day's file:** a chain follow-up that is due comes first. If several are due, the one due earliest comes first, then the lowest file ID, and the others wait for the next days. One that can't come any more is dropped. Otherwise the file is drawn at random from the eligible files. A file is eligible when:
     - its required choices were made;
     - its regional tag matches the career's state, or it has no tag;
-    - it hasn't appeared in the last N days;
+    - it hasn't appeared in the last N days (today minus its last day is more than N);
     - if it's a one-off, it hasn't appeared in this career at all.
+
+    If nothing is eligible, which only a withdrawal can cause, the recurring file seen longest ago comes.
 16. **One-off files and chain steps appear at most once per career.** Recurring files can return after N days. A follow-up never appears without the choice that unlocks it.
 17. **A withdrawn file never appears again.** A save that points to it still loads: the player sees the "withdrawn" line, gets another file for the same day, and keeps every past effect.
 18. **The state changes only names, flavour and regional files.** It never changes the rules.
 
 ### 7.3 Meters, money and endings
 19. **Meters are whole numbers from 0 to 100:** Development, Public Approval, Party Standing and Reputation. The constituency fund is in-game ₹ only and is never real money.
-20. **Within W points of 0 or 100, a meter is in its warning zone** and shows a warning in words.
+20. **Within W points of 0 or 100, a meter is in its warning zone** and shows a warning in words. That means at W or below, and at 100 − W or above.
 21. **No crisis without a warning.** A meter can reach 0 or 100 only from inside its warning zone. A change that would carry it from outside the zone to the edge in one step stops inside the zone instead.
 22. **A meter at 0 or 100 ends the career** with that edge's ending. Which edges end the career, and how the 3–4 v1 endings are shared among them, is open (§10).
 23. **Two meters hitting an edge on the same decision:** the ending is the one for the meter that overshot furthest (measured before stopping at the edge). A tie goes to a fixed order kept in the content data.
@@ -452,10 +454,10 @@ Their empty states:
 31. **Saves hold game state only.** That includes the list number of the name and the first-run flags (welcome seen, hints shown). They never hold typed text, clock times or device details.
 
 ### 7.5 Who sees what
-32. **The player sees** their own meters, fund, day, the election rule and their past explainers. They never see future files or the size of an option's effects.
+32. **The player sees** their own meters, fund, day, the election rule and their past explainers. They never see future files, or the size of an option's effects before choosing it.
 33. **Nobody else sees anything,** because the app sends nothing anywhere. The developer sees only emails a player chooses to send, plus Google Play Console's totals: installs, ratings and crash reports.
 34. **A "Report a wrong fact" email carries only** the file ID, the language and the app version.
-35. **Anything shareable** (later, the share card) uses list names only and prints "A fictional game".
+35. **Anything shareable** (later, the share card) uses list names only and prints "A fictional game". The Term result and the Crisis ending print "A fictional game · Desh Chalao" too, because players screenshot them.
 
 ### 7.6 Language
 36. **One language at a time, everywhere.** Switching never changes the career.
@@ -464,7 +466,7 @@ Their empty states:
 
 ### 7.7 Content (what may exist)
 39. **People and parties are fictional.** The only party names are "Your Party", "Ruling Alliance" and "Opposition". No real politician, party, symbol, party colour scheme or lookalike appears.
-40. **Decisions are about policy,** never religion, caste or communal identity. There are no real tragedies, real events, current affairs or maps.
+40. **Decisions are about policy,** never religion, caste or communal identity. There are no real tragedies, real events, current affairs or maps. Files never name a real town, village, river, dam or office.
 41. **Institutions are generic in every level, in both languages.** The never-use list is in §9.
 42. **Every explainer names a public source and the date it was checked.** Before each release, any check older than 12 months is re-done. Uncertain facts don't ship.
 43. **Every file records its writer, its reviewer and a neutrality check.** Hindi is written or reviewed by a fluent speaker.
@@ -517,6 +519,7 @@ These are set with the balance simulator before the closed test, not guessed, an
 | W | Width of the warning zone, in points | Open |
 | Starting values | The four meters and the fund on Day 1 | Open |
 | Effect sizes | How far each option moves each meter | Set file by file in the content |
+| Resting place | Where a meter stops when rule 21 holds it back | 1 or 99 (proposed) |
 
 ---
 
@@ -551,10 +554,10 @@ These are product requirements. Each is checked before every release unless it s
 
 | # | What | Why | Where it's kept | Who else receives it (by name; every SDK) | How long | What allows it |
 |---|---|---|---|---|---|---|
-| D1 | The career save: state, level, day, meters, fund, choices made, recent files, the name's list number. Also the settings and first-run flags, and later the on-device achievements | To play and continue the game | On the phone, in the app's private storage, with one backup copy | **Nobody.** The app's code and its libraries (React Native, Expo modules) run on the phone and send nothing. If the player has Android backup on, **Google** keeps a copy in the player's own Google account under Google's terms. We never see it | Until the player erases progress or uninstalls. The Android backup follows the player's Google settings | **The service needs it.** It never leaves the phone through us, so Play doesn't count it as collected. The player's own backup isn't counted either |
+| D1 | The career save: state, level, day, meters, fund, choices made, recent files, the name's list number. Also the settings and first-run flags, and later the on-device achievements | To play and continue the game | On the phone, in the app's private storage, with one backup copy | **Nobody.** The app's code and its libraries (React Native, Expo modules) run on the phone and send nothing. If the player has Android backup on, **Google** keeps a copy in the player's own Google account under Google's terms. We never see it | Until the player erases progress or uninstalls. The Android backup follows the player's Google settings, so an old copy may stay with Google until the next backup | **The service needs it.** It never leaves the phone through us, so Play doesn't count it as collected. The player's own backup isn't counted either |
 | D2 | Owned packs (v1.1): product IDs. The purchase token, order ID and signature are held in memory only | To unlock what was bought, and acknowledge it | **Nowhere by us.** Google Play holds the purchase, and the app asks at each launch | **Google** (Google Play Billing Library and the Play Store app) | We store nothing | **The service needs it:** a purchase the player asked for |
 | D3 | Payment details: card or UPI, the buyer's name and billing address | To take payment | Google | **Google** only (Google Play's billing). The app never sees them | Google's policy | Google's terms with the buyer. The app never accesses them |
-| D4 | Support and grievance emails: the sender's address, any name in it, and the message. Reports also carry the file ID, language and app version | To answer the person; the grievance duty | The game's own Gmail inbox | **Google** (Gmail, the mail provider) | Deleted 90 days after the issue is resolved | **The person chose to write.** This is a "voluntarily provided" use under India's data law (an assumption), plus the e-commerce grievance duty. For senders under 18, see accepted risk K5 |
+| D4 | Support and grievance emails: the sender's address, any name in it, and the message. Reports also carry the file ID, language and app version | To answer the person; the grievance duty | The game's own Gmail inbox | **Google** (Gmail, the mail provider) | Deleted 90 days after the issue is resolved. A threat is kept until the police complaint about it is closed | **The person chose to write.** This is a "voluntarily provided" use under India's data law (an assumption), plus the e-commerce grievance duty. For senders under 18, see accepted risk K5 |
 | D5 | The testers' Google account emails (12 people) | Play's closed test needs testers who stay opted in | Play Console's tester list | **Google** (Play Console) | Removed once production access is granted | **Consent:** they agreed to test |
 | D6 | The testers' answers: four per tester, with no names | The go/stop decision and fixing files | A Google Form with email collection off | **Google** (Google Forms) | Deleted once v1 is public | **Consent:** they answer voluntarily |
 | D7 | Who wrote and reviewed each file, as short codes (W1, R2) | The content audit trail (rule 43) | The content sheets in the public GitHub repo. The code-to-name list stays only on the developer's PC | **GitHub** (public), codes only | As long as the repo exists | **Consent:** the writers and reviewers agree to their code being used |
@@ -589,7 +592,7 @@ These are product requirements. Each is checked before every release unless it s
 | How it really works | असल में कैसे होता है | The explainer card's title | lesson, quiz, fact |
 | source · checked on | स्रोत · जाँच की तारीख | The explainer's citation | — |
 | Report a wrong fact | गलत तथ्य बताएं | The report button | report a bug, feedback (for this) |
-| Your Party · Ruling Alliance · Opposition | आपकी पार्टी · सत्तारूढ़ गठबंधन · विपक्ष | The only party names | any invented or real party name or initials |
+| Your Party · Ruling Alliance · Opposition | आपकी पार्टी (in question, §10 #15) · सत्तारूढ़ गठबंधन · विपक्ष | The only party names | any invented or real party name or initials |
 | the Assembly · the House · the Upper House · the Head of State · the Governor | सदन · उच्च सदन · राष्ट्राध्यक्ष · राज्यपाल. "The Assembly" and "the House" share सदन unless the reviewer finds a generic word that isn't an institution's official name | Generic institutions | see the never-use list below |
 | scenario pack · office theme (v1.1) | परिदृश्य पैक · ऑफिस थीम | The things for sale | "unlock the next level", donation, support |
 
@@ -616,7 +619,7 @@ These are genuinely undecided. Don't guess them in code: ask, then record the an
 1. **The election rule:** what wins re-election at the end of the MLA term, which is also what the goal panel says. Decide before writing the content, with the balance simulator.
 2. **Endings:** which meter edges (four meters × two edges) end the MLA career, and how the 3–4 v1 crisis endings are shared among them.
 3. **The fund:** does an empty constituency fund end the career, as the PM Treasury does? For now it only blocks costly options (rule 24).
-4. **Hindi and the player's gender:** Hindi verbs agree with gender, and each list name implies one. Either each name carries a grammatical gender and the text has variants where needed, or every player-facing Hindi line is written in forms that suit anyone. Decide before the first file is written.
+4. **Hindi and the player's gender:** Hindi verbs agree with gender, and each list name implies one. Either each name carries a grammatical gender and the text has variants where needed, or every player-facing Hindi line is written in forms that suit anyone. Decide before the first file is written. The vocabulary's "फिर से चुने गए" is masculine; "आपको फिर से चुना गया" suits anyone (EDGE-CASES.md, TEXT-2 and TEXT-3).
 5. **People:** who writes the files, who checks the facts, and who is the fluent Hindi reviewer.
 6. **Tuning values:** N, W and the starting values (§7.10), set by the balance simulator before the closed test.
 7. **Measuring "D7" without analytics.** The stop rule and the go result use D7: the share of players who play on day 7. With no analytics SDK, Play Console doesn't report it. It reports installs, how many people still have the app installed after 7 and 30 days, and 30-day active users. Choose one:
@@ -629,6 +632,14 @@ These are genuinely undecided. Don't guess them in code: ask, then record the an
 11. **Won careers and playing again.** With one career at a time, a player who wins the MLA term can only play again by ending that won career, the one the CM update was meant to continue. Should the latest won career be kept aside while a new one is played?
     - **Recommended: yes** (APP-FLOW.md, break B1).
     - It changes rules 1 and 6 and the save format (TRD D-05), so decide before the save format is built.
+12. **A day with no way out.** Should the draw skip a file when every option the player can pick would end the career that day?
+    - **Recommended: yes** (EDGE-CASES.md, DATA-4). Decide before the engine is built.
+13. **How many recurring files?** The deck can't run dry if at least N + 1 of them fit every state and need no earlier choice.
+    - **Recommended:** make it a build rule, starting with N = 7 and 8 files (EDGE-CASES.md, DECK-1). Decide before the content is written.
+14. **First names only?** Surnames can match a real politician or point to a caste or religion.
+    - **Recommended: yes, first names only** (EDGE-CASES.md, INPUT-8). Decide before the content is written.
+15. **The Hindi for "Your Party".** आपकी पार्टी can be read as "AAP's party", and is close to the registered Aapki Apni Party (Peoples).
+    - **Recommended:** just पार्टी in Hindi (EDGE-CASES.md, TEXT-8). Decide with the Hindi reviewer, before the first file is written.
 
 ---
 
@@ -688,3 +699,4 @@ Each of these is a decision, not an accident.
 | 1.0 | 2026-11-24 | First version, built from IDEA.md v0.4 (including the Business verdict and the Hardening decisions), RESEARCH.md and COMPETITORS.md. It resolves the clash between "state list with search" and "no typing anywhere" with a letter index, and opens the D7-measurement question |
 | 1.1 | 2026-12-09 | The TRD chose the stack (Expo + React Native + TypeScript, replacing libGDX). The data table now says D1's code sends nothing without naming libGDX, adds D7 (authoring codes in the public repo), and notes that GitHub Pages logs visitors' IP addresses. The Credits check names React Native and Expo |
 | 1.2 | 2026-12-10 | **From the app-flow map (APP-FLOW.md).**<br>• **Screens, 12 → 10:** Welcome became New career's first-run banner; Career intro became the Day 1 Desk banner; the Desk split into Desk and Outcome; Election, To be continued and defeat merged into Term result.<br>• **Taps:** first decision in 4 taps instead of 6. A relaunch with a career in progress opens on the Desk.<br>• **Additions:** the Desk's ⋯ menu (Report a wrong fact); the union-territory note; replay pre-selection; Open storage settings; the crisis ending names the warning day; Settings links fold into About; a back column in §6.<br>• **Rules and questions:** rule 1 confirms only when something would be lost; open question 11 added |
+| 1.3 | 2026-12-23 | **From the approved design (DESIGN.md) and the edge cases (EDGE-CASES.md).**<br>• **Relaunch (F2, F5):** an explainer, ending or Term result the player hasn't seen opens first.<br>• **New career (F4):** current official state names; the union-territory line is always in view.<br>• **Wording (F5, F7, F10, F12):** "Couldn't save" outside the Desk; the crisis ending names both days; the won result says to keep the game installed; Erase opens Language at once.<br>• **Rules made exact:** 11, 15 and 20 (what happens on the line, the order of follow-ups, a last resort); 14 (a new screen ignores touches for 350 ms); 32 (effect sizes are hidden only before choosing).<br>• **Rules widened:** 35 (both ending screens say "A fictional game"); 40 (no real town, river, dam or office).<br>• **Data table:** D1 notes that Google may hold an old backup; D4 keeps threats until the police complaint is closed.<br>• **Credits (F13):** Material Symbols and the three fonts.<br>• **New open questions:** 12 to 15 |

@@ -1,6 +1,6 @@
 # Desh Chalao: Technical Requirements (TRD)
 
-**Version 1.1 · 2026-12-09.** This document says how to build what [PRD.md](PRD.md) describes. Version 1.1 records what the first setup on the developer's PC proved (decision log D-13 to D-17). The commands that worked are in [CLAUDE.md](../CLAUDE.md).
+**Version 1.2 · 2026-12-23.** This document says how to build what [PRD.md](PRD.md) describes. Version 1.2 adds the approved design and what the edge cases taught us (D-19 to D-25; [DESIGN.md](DESIGN.md), [EDGE-CASES.md](EDGE-CASES.md)). Version 1.1 records what the first setup on the developer's PC proved (decision log D-13 to D-17). The commands that worked are in [CLAUDE.md](../CLAUDE.md).
 - **If they disagree, the PRD wins** on what the app does, and this file wins on how it's built.
 - **Traceability:** every choice cites the PRD requirement it serves: F# (feature), C# (compliance), "rule #" (PRD §7) or K# (accepted risk).
 - **Labels:**
@@ -72,7 +72,7 @@ Every later choice cites these. The user and money figures come from the Busines
 | Tap → options lock and meters start moving | ≤ 100 ms | Feels instant (F5) |
 | Tap → save safely on disk | ≤ 150 ms | Nothing shows as decided before it's saved (F5, rule 27) |
 | "Continue" → next file on screen | ≤ 200 ms | The next file is already in the save |
-| Meter animation | ~400 ms, ≥ 50 fps | No visible stutter (F16) |
+| Meter animation | 300 ms (D-19), ≥ 50 fps | No visible stutter (F16) |
 
 - **How long the app may be down: never.** It runs on the phone. A Google Play outage pauses installs and new purchases only. Owned packs keep working from the Play Store's own record on the phone (from memory; **v1.1 check**).
 - **What may be stale:**
@@ -146,10 +146,10 @@ Two practical notes:
 | Native project | **Expo prebuild** (Continuous Native Generation). `android/` is generated from app config and is not committed | The permission and backup rules live in one config, and the build guard checks the output | ₹0 | — |
 | Navigation | **A typed screen state machine; no router** | No deep links (PRD); the screen follows from the save (§7) | ₹0 | — |
 | App state | **A small store of our own** (React `useSyncExternalStore`) holding settings, career and UI. No state library | Rules live in the pure engine; the store only holds the result | ₹0 | — |
-| Saves | **expo-file-system**, writing JSON documents into the app's private folder | F11, rules 26–31 | ₹0 | — |
-| Fonts | **expo-font**: Noto Sans and Noto Sans Devanagari built in (OFL) | F1, C12 | ₹0 | — |
+| Saves | **Our own small Kotlin module** (D-20), writing JSON documents into the app's private folder | F11, rules 26–31 | ₹0 | — |
+| Fonts | **expo-font**: Roboto, Noto Sans Devanagari and Kalam, built into the app so nothing loads at start (OFL; D-19) | F1, C12 | ₹0 | — |
 | Animation | React Native's built-in Animated, on the native driver (meter bars as a scale) | F5, F16 at ≥ 50 fps without an extra native library | ₹0 | — |
-| Audio | **expo-audio**, with `recordAudioAndroid: false` and background playback off ([Expo-audio] · SEEN) | F15, with no microphone permission (C3) | ₹0 | — |
+| Audio | **expo-audio**, with `recordAudioAndroid: false` and background playback off ([Expo-audio] · SEEN), set to mix with the player's own music (D-25) | F15, with no microphone permission (C3) | ₹0 | — |
 | Safe areas | Expo's edge-to-edge support plus react-native-safe-area-context | C13, F16 | ₹0 | — |
 | Purchases (v1.1) | **Our own small Kotlin Expo module** over **Play Billing Library 9.x** (9.2.1, released 2026-12-08, [PBL-notes] · SEEN) | C15, rules 46–53, D2 | ₹0; Google takes 15% per sale | — |
 | Content tools | Node + TypeScript: csv-parse (CSV), zod (schemas), our validator and simulator | B3/B4, F14, rules 39–45 | ₹0 | — |
@@ -204,13 +204,15 @@ Two practical notes:
 - open the network.
 
 **The build guard** is a script run in CI after prebuild against the merged release manifest. It fails the build unless all of these hold:
-1. **Permissions:** v1 has none; v1.1 has only `com.android.vending.BILLING`.
+1. **Permissions:** v1 has none; v1.1 has only `com.android.vending.BILLING`. One exception by exact name: `<appId>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which Android's own library adds for the app's private use (D-22).
 2. **No advertising ID permission.**
 3. **No deep links:** the only intent filter is the launcher.
-4. **No exported components** except the launcher activity.
+4. **No exported components** except the launcher activity and, by exact name, `androidx.profileinstaller.ProfileInstallReceiver` (D-22).
 5. **Not debuggable.**
 6. **Backup rules present.**
-7. **No networking in our code:** no `fetch`, `XMLHttpRequest` or `WebSocket`. This is a lint rule.
+7. **No networking in our code:** no `fetch`, `XMLHttpRequest` or `WebSocket`. This is a lint rule, and so is a ban on `Linking.canOpenURL` (EDGE-CASES.md, NET-1).
+8. **Phones we support:** both processor types (`arm64-v8a`, `armeabi-v7a`) and minSdk 24 (D-22).
+9. **Marked as a game,** with a fixed light theme and no right-to-left mirroring (D-23).
 
 This implements PRD C3, E6, E12 and E15.
 
@@ -377,7 +379,7 @@ Types are TypeScript.
 
 | Entity | Fields (type) | May be empty |
 |---|---|---|
-| `CareerSave` | **Version and rules:**<br>• `schemaVersion: 1` · `contentVersion: int` · `appVersionCode: int`<br>• `rules: RuleConfig` — the snapshot copied at Start, so a career keeps its rules through updates (rule 7)<br>**The career:**<br>• `stateCode` · `nameId` · `level: "MLA"` · `day: int` (1–48)<br>• `decisionSeq: int` (decisions applied)<br>• `meters: {development, approval, standing, reputation: int 0–100}`<br>• `fund: int ≥ 0` (rupees)<br>**History for the draw:**<br>• `flags: string[]` (sorted, unique)<br>• `recent: {fileId, day}[]` (the last N days) · `seenOneOffs: string[]`<br>• `chainQueue: {fileId, dueDay}[]` · `explainersSeen: string[]`<br>• `currentFileId: string \| null`<br>**Randomness and outcome:**<br>• `rng: {seed: uint32, state: uint32}` (seeded random numbers, so the simulator can replay a career exactly)<br>• `status: "in_progress" \| "won_awaiting_cm" \| "ended_crisis" \| "ended_defeat"` · `endingId: string \| null`<br>• `lastDecision: {seq, fileId, optionId} \| null` | `currentFileId` and `endingId` are null once the career is over. `lastDecision` is null on Day 1. Lists may be `[]` |
+| `CareerSave` | **Version and rules:**<br>• `schemaVersion: 1` · `contentVersion: int` · `appVersionCode: int`<br>• `rules: RuleConfig` — the snapshot copied at Start, so a career keeps its rules through updates (rule 7)<br>**The career:**<br>• `stateCode` · `nameId` · `level: "MLA"` · `day: int` (1–48)<br>• `decisionSeq: int` (decisions applied)<br>• `meters: {development, approval, standing, reputation: int 0–100}`<br>• `fund: int ≥ 0` (rupees)<br>**History for the draw:**<br>• `flags: string[]` (sorted, unique)<br>• `recent: {fileId, day}[]` (the last N days) · `seenOneOffs: string[]`<br>• `chainQueue: {fileId, dueDay}[]` · `explainersSeen: string[]`<br>• `currentFileId: string \| null`<br>**Randomness and outcome:**<br>• `rng: {seed: uint32, state: uint32}` (seeded random numbers, so the simulator can replay a career exactly)<br>• `status: "in_progress" \| "won_awaiting_cm" \| "ended_crisis" \| "ended_defeat"` · `endingId: string \| null`<br>• `lastDecision: {seq, fileId, optionId} \| null`<br>**What the player has seen (D-21):**<br>• `seenSeq: int` (the last decision whose follow-up screens were finished)<br>• `warnedOn: Partial<Record<MeterId, int>>` (the day each current warning began) | `currentFileId` and `endingId` are null once the career is over. `lastDecision` is null on Day 1. Lists may be `[]` |
 | On-disk envelope | `{"v": 1, "crc32": "8 hex digits", "payload": "<the save as a JSON string>"}` | — |
 | `Settings` | `schemaVersion: 1` · `language: "en" \| "hi" \| null` (null means first run) · `sound: bool` · `music: bool` · `textSize: "normal" \| "large"` · `explainers: bool` · `welcomeSeen: bool` · `hintsShown: string[]` | `language` is null only before first run |
 | Owned packs (v1.1) | **Not stored.** In memory only: `owned: Set<productId>`, `pending: Set<productId>`, rebuilt from Google Play at each launch and resume | — |
@@ -402,8 +404,8 @@ Types are TypeScript.
 
 | Event | What happens |
 |---|---|
-| Erase all progress (rule 26) | Delete `career.json`, the backup, any `career.tmp` and `settings.json`. Clear memory. Show the first-run Language screen. Purchases are untouched, because Google holds them and Restore brings them back |
-| New career (rule 1) | **Delete the backup first,** so the old career can't come back from it. Then write the new `career.json` |
+| Erase all progress (rule 26) | Delete `career.json`, the backup, any `career.tmp`, then `settings.json` last. Leave a tiny marker file, so Android's next backup replaces the old copy (D-21). Clear memory and the whole screen history. Show the first-run Language screen. Purchases are untouched, because Google holds them and Restore brings them back |
+| New career (rule 1) | **Delete the backup first,** so the old career can't come back from it. Then write the new `career.json`. A backup counts only if its `rng.seed` matches the career's (D-21) |
 | Career ends (crisis or defeat) | The save stays with its ended `status`. Home offers only New career. It's deleted when a new career starts |
 | A withdrawn file (rule 17) | Its ID stays in `ContentBundle.withdrawn` for good. References in `recent`, `seenOneOffs` and `chainQueue` become inert. If `currentFileId` is withdrawn, a new file is drawn for the same day when the save loads, with the dialog, and the save is written |
 | An explainer or name removed in an update | Not allowed: they're withdrawn, never deleted. The validator refuses a missing referenced ID |
@@ -506,7 +508,9 @@ There's no API for an eight-month-old build to call. That build still lives on p
 - **Deep links: none.** There's no URL scheme and no intent filter except the launcher; the build guard checks this. The only links go *out*: email, browser, and later the share sheet.
 - **Cold start, including after Android kills the app:** the screen is computed from `Settings` and `CareerSave`, never restored from a route.
   - No language set → Language screen (skipped when only one language ships).
+  - Settings lost but a career exists → Language, then its Desk. Never New career.
   - Language set, no career yet → New career, with the first-run welcome banner until a career starts.
+  - `seenSeq` behind `decisionSeq` → what the player missed comes first: a due Explainer, the Crisis ending or the Term result (D-21).
   - A career `in_progress` → Desk. If the app closed while an Outcome showed, the Desk shows "Yesterday: ‹consequence›" once, rebuilt from `lastDecision`.
   - `won_awaiting_cm` → Home, which offers Continue (to the won Term result).
   - Otherwise (an ended career) → Home.
@@ -523,8 +527,9 @@ There's no API for an eight-month-old build to call. That build still lives on p
 | Kind | What | Where | Why |
 |---|---|---|---|
 | **Server state** | None | — | No server, so no TanStack Query |
-| **Local UI state** | Animation progress, open dialog, which hint is showing, the options lock | React component state | Lost on purpose when the app is killed |
-| **Persisted state** | `CareerSave` with its backup; `Settings` | **JSON files in the app's private folder** via expo-file-system | Whole-document atomic swap and backup (F11). Not SecureStore: there are no secrets. Not MMKV: see §4 |
+| **Local UI state** | Animation progress, open dialog, which hint is showing | React component state | Lost on purpose when the app is killed |
+| **App-wide state** | The options lock, the save in progress, the music player | Plain modules, outside React components (D-21) | Android rebuilds the screen when the font size or language changes, and a lock kept in the screen would be forgotten |
+| **Persisted state** | `CareerSave` with its backup; `Settings` | **JSON files in the app's private folder** via our own save module (D-20) | Whole-document atomic swap and backup (F11). Not SecureStore: there are no secrets. Not MMKV: see §4 |
 | **Google-held state** | Pack ownership | Play Store app and Google | Read at launch and resume, never stored (rule 49) |
 | **Derived, never stored** | Warnings, arrows, option availability, goal-panel standing, eligible files, Continue's visibility, text sizes, current-language strings, owned packs | Computed from the save, settings and content | Storing them would let them go stale and contradict the save |
 
@@ -542,7 +547,7 @@ There's no API for an eight-month-old build to call. That build still lives on p
 | GitHub (repo, Actions, Pages) | Code, CI, web pages | ₹0 | No CI. The web privacy page is down, but the in-app privacy text still works (H6) | — | **Pages visitors' IP addresses go to GitHub under its terms.** I'm adding this to the PRD's "not ours" note |
 | Gmail | Support and grievance | ₹0 | Replies wait | — | PRD D4 |
 | Google Forms | Closed-test answers | ₹0 | Testers answer later | — | PRD D6 |
-| Fonts (Noto), icons (game-icons.net), sounds (Kenney CC0, jsfxr) | Assets | ₹0 | — | — | None. Credited per C12 |
+| Fonts (Roboto, Noto Sans Devanagari, Kalam), icons (Material Symbols), sounds (Kenney CC0, jsfxr) | Assets | ₹0 | — | — | None. Credited per C12 |
 | Development-only tools: Node, TypeScript, Jest, ESLint, csv-parse, zod, Expo CLI | Building | ₹0 | — | Not in the app | None from players. Expo CLI sends its own usage telemetry from **your PC**; set `EXPO_NO_TELEMETRY=1` (from memory) |
 
 **The PRD data table stays true** with two additions this TRD makes:
@@ -645,14 +650,22 @@ New decisions are added at the bottom. Old entries are never edited, only supers
 | D-16 | 2026-12-09 | **The template's `LICENSE`, `AGENTS.md` and `.claude/settings.json` are left out** of the repo. CLAUDE.md holds the commands and rules instead | Keep all three | The `LICENSE` is Expo's MIT licence naming Expo, which would mislabel this project. `AGENTS.md` tells agents to use Expo Router and EAS Update, contradicting D-03 and D-04. The settings file switches on a Claude Code plugin, which is the developer's call | — (the project has no licence, so all rights are reserved, until the developer picks one) |
 | D-17 | 2026-12-09 | **npm audit's 3 "moderate" advisories are accepted for now.** They are all in `glob` inside Jest's development tooling | `npm audit fix --force` | They don't ship in the app. The forced fix would downgrade Jest, a breaking change. Re-check when jest-expo updates | — |
 | D-18 | 2026-12-10 | **Navigation follows APP-FLOW.md.**<br>• A relaunch with a career in progress opens the Desk; otherwise Home.<br>• Game screens **replace** (no back history into past days or finished careers). Settings and About **push**. Questions and notices are **modals**. No tabs, no deep links.<br>• 10 screens: Desk and Outcome are separate states; Term result merges Election, To be continued and defeat | Open on Home (PRD v1.1); a router with a back stack; tabs | 1 tap to the core action on a relaunch, and 4 on first run. Back can never walk into a finished career or undo a decision (rule 13) | Deep-linking into a screen (not wanted: PRD §5) |
+| D-19 | 2026-12-23 | **The look is Direction A, "The file on the desk"** ([DESIGN.md](DESIGN.md)). Three fonts are built into the app: Roboto, Noto Sans Devanagari and Kalam. Icons are a small set from Material Symbols. The meter animation is 300 ms | Direction A or B in design-preview.html | The developer chose A on 2026-12-23. Built-in fonts can't fail to load (EDGE-CASES.md, FIRST-5) | A dark theme; game-icons.net, unless one of its icons is ever used |
+| D-20 | 2026-12-23 | **Saves go through a small Kotlin module of our own:** write `career.tmp`, force it to disk, read it back and check it, move the main save to the backup, move the new one in, force the folder to disk. A half-done swap is finished on the next load. The same module says whether the phone is on silent or other music is playing | expo-file-system's `move`; SQLite; our own module | I read expo-file-system 58.0.17: `move` with overwrite deletes the old file before renaming, and nothing is forced to disk. A power cut could lose the career (F11; SAVE-1). M0 check 4 planned for this | A pure-JavaScript save path. We maintain about 100 lines of Kotlin (estimate) |
+| D-21 | 2026-12-23 | **The first save format holds `seenSeq` and `warnedOn`** (§4). Settings get the same checksum as the career. A backup counts only if its `rng.seed` matches. A failed-start counter sits in its own small file, outside the backup. Erase leaves a marker file. The options lock, the running save and the music player live outside React components | Add them later; keep them in components | Without them the crisis ending can't name the warning day, and an ending can be lost for good (END-1, LIFE-1, LIFE-2, SAVE-2, SAVE-6 to SAVE-8, LIFE-4). Adding fields after release can't fill in the past | — |
+| D-22 | 2026-12-23 | **The build guard compares the release manifest with an exact list.** Two entries that Android's own libraries always add are allowed by full name (§2). It also checks both processor types, minSdk 24 and the game mark | "None at all", as §2 first said; an exact list | "None at all" would fail every build, and a guard that always fails gets switched off (SHIP-2, SHIP-8) | Silent changes to what the app declares |
+| D-23 | 2026-12-23 | **A config plugin sets** `supportsRtl="false"`, `appCategory="game"`, a light app theme and `forceDarkAllowed="false"` | `expo-system-ui`; leaving the defaults | `userInterfaceStyle: "light"` does nothing on Android by itself. Urdu phones would mirror the game, and Android 16 tablets would turn it sideways (DEVICE-5, DEVICE-7, DEVICE-11) | A dark theme and mirrored layouts, without a new decision |
+| D-24 | 2026-12-23 | **`expo-clipboard` (~58.0.4) for every Copy button** | Our own module; dropping Copy | React Native no longer includes a clipboard, and F9 and F13 need one. Its manifest adds no permissions (NET-2) | — |
+| D-25 | 2026-12-23 | **expo-audio is held back:** no recording, no background playback, and `MODIFY_AUDIO_SETTINGS`, `ACCESS_NETWORK_STATE` and `WAKE_LOCK` blocked. It's set to mix with other audio before the first sound. M0 must prove that music still plays | Its defaults | The defaults add the microphone and pause the player's own music (SHIP-2, DEVICE-6; F17) | Music while the game is in the background |
 
 **M0 must prove these on a real phone before anything is built on top:**
 1. Hindi test strings render correctly with native text (F1).
 2. The release manifest has **zero** permissions, no deep links, isn't debuggable, and has its backup rules (C3).
 3. Target API 36 and 16 KB alignment pass Play Console's upload checks (C13).
-4. The save swap survives killing the app mid-write. If expo-file-system's `move` isn't atomic, a 20-line Kotlin module does the swap (F11).
+4. The save swap survives killing the app mid-write (F11). It isn't atomic in expo-file-system, so our own module does it (D-20).
 5. Cold start is ≤ 3 s, and the download is under 40 MB, on the 2–3 GB phone (§0, F16).
 6. Nothing is drawn under the status or navigation bars on Android 15/16 (C13).
+7. Music plays with expo-audio's extra permissions blocked, and the player's own music keeps playing (D-25).
 
 [Expo-SDK]: https://docs.expo.dev/versions/latest/
 [Expo-perms]: https://docs.expo.dev/guides/permissions/
