@@ -47,6 +47,8 @@ Link keys (e.g. [IEG]) are defined at the end and are clickable. Review quotes a
 ### 1.1 Indian Election Game: the direct competitor
 `com.nikhilesh1401.indianelectiongame` · developer Ensaran
 
+> **2026-12-23:** its Play page now returns "not found", and so does its developer page. Other listings open normally. I found no explanation. Check again before relying on it. Everything below was seen in November.
+
 - **What it does:** "Contest the Lok Sabha for a 272-seat majority, or fight a State Assembly Election to become Chief Minister." — [IEG] · 2026-11-23 · SEEN
 - **Real politics in it** — [IEG] · 2026-11-23 · SEEN:
   - real parties: "Play as Congress, AAP…";

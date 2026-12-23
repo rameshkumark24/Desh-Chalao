@@ -166,6 +166,7 @@ The sketch covered only the Desk and the Outcome. The rest use the same parts:
 | **Settings** | List rows and switches. "Erase all progress" comes last, set apart | None |
 | **About** | Contact & grievance comes first, so its lines need no scrolling (PRD F13). Then rows for the rest | None |
 | **Something went wrong** | Title, "Your career is saved.", a quiet button for Email the error | Restart |
+| **Scenario packs** (v1.1, not drawn yet) | One paper card per pack: name, one line, days, files and endings, price. "Try a sample file" is quiet. Restore purchases and Refunds sit quietly at the bottom | Buy ₹49, or Play when owned |
 
 ---
 

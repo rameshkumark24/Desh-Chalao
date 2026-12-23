@@ -1,6 +1,6 @@
 # Desh Chalao: App flow
 
-**Version 1.2 · 2026-12-23.** Version 1.2 keeps a won career aside, which fixes break B1. Version 1.1 changed what a cold start opens when the player missed something (§1.1, §1.3). This maps how the app works as an experience. It is built from [PRD.md](PRD.md) v1.1 (§3 core loop, §4 features, §6 screens, §7 rules) and [TRD.md](TRD.md) v1.1 (§7 auth, deep links and cold start).
+**Version 1.3 · 2026-12-23.** Version 1.3 adds the paid packs of v1.1 (§1.8, Journey 4). Version 1.2 kept a won career aside, which fixes break B1. Version 1.1 changed what a cold start opens when the player missed something (§1.1, §1.3). This maps how the app works as an experience. It is built from [PRD.md](PRD.md) v1.1 (§3 core loop, §4 features, §6 screens, §7 rules) and [TRD.md](TRD.md) v1.1 (§7 auth, deep links and cold start).
 - **What it changed:** the PRD's screens and features (now **PRD v1.2**) and the TRD's cold-start rules (TRD §7, decision D-18).
 - **If they disagree,** the PRD wins on what a screen does. This file shows how the screens connect.
 
@@ -117,7 +117,7 @@ What *can* happen is a cold start in an unusual state. Every case, and where it 
 | The browser | An explainer's source; Privacy, Terms or Grievance on the web | The same screen |
 | Android storage settings | Couldn't save → Open storage settings | The Desk with the dialog. "Try again" re-saves |
 | The Play listing | Newer save → Update | If the game updated, the next start is a normal cold start |
-| The Google Play payment sheet (v1.1) | Store → Buy | The Store, showing purchased, pending or nothing changed |
+| The Google Play payment sheet (v1.1) | Scenario packs → Buy | Scenario packs, showing owned, waiting or nothing changed |
 
 If Android killed the app while the player was away, the return is a cold start (§1.3). The decision state is always safe.
 
@@ -138,6 +138,9 @@ Android's back button and gesture. Back never undoes a decision (rule 13) and ne
 | **Crisis ending** | Goes to Home | Same |
 | **Settings** | Returns to where it came from (Home, or the Desk with Pause open again) | — |
 | **About** | Returns to Settings or Home | — |
+| **Scenario packs** (v1.1) | Returns to Home or the Term result. While Google's payment sheet is open, back closes the sheet: nothing is charged | It's a side trip |
+| **A scenario's Desk or Outcome** (v1.1) | Opens Pause. Quit goes to Scenario packs | The same as a career |
+| Sample file, Refunds (v1.1) | Closes it | — |
 | Pause | Resume | — |
 | Next-rung goal | Closes the panel | — |
 | New career confirm, Erase confirm | Cancel | The safe answer is the default |
@@ -185,11 +188,39 @@ Android's back button and gesture. Back never undoes a decision (rule 13) and ne
 | D8 | Couldn't save | A failed save | Modal (Desk) | — | — | Itself | — | — |
 | D9 | No email app / no browser | Nothing | Modal (any link) | — | — | Itself | — | — |
 | D10 | Something went wrong | Nothing | Full-screen modal (JavaScript error boundary) | — | — | Itself | — | — |
-| S | **Store** (v1.1) | Nothing | Push (Home; the neutral end-of-term mention on Term result) | Prices loading from Google Play | "Nothing to buy right now" | Google Play unavailable; purchase failed; pending ("waiting") | "Needs internet to buy. Everything you own still works." | Product removed from Play → hidden. Refunded → locked again at the next check |
+| S | **Scenario packs,** the Store (v1.1) | Nothing. Its Home row needs a first career that has ended, or an owned pack | Push (Home row; the one line on Term result) | "Checking Google Play" on the price only; the cards show at once | "Nothing to buy right now." | No answer in 10 seconds → "Can't reach Google Play. Everything you own still works." Declined → "The payment didn't go through. You weren't charged." Pending → "Waiting for your payment…" | "Needs internet to buy. Everything you own still works." | Product removed from Play → hidden, unless owned. Refunded → "This pack is no longer owned", with Buy |
+| S1 | **A scenario** (v1.1): the Desk, Outcome, Explainer and ending screens, for a pack | An owned pack | Replace (Play or Continue on Scenario packs) | None | — | As the Desk (row 4) | Works offline | Refunded in the middle → Scenario packs, with "This pack is no longer owned". Its save stays, and the career is untouched |
+| D11 | Sample file, Refunds (v1.1) | Nothing | Modal (Scenario packs) | — | — | — | Works offline | — |
 | L1 | Library (later) | Nothing | Push (Home) | None | "Decide files to unlock explainers" | — | Works offline | Withdrawn explainers are hidden |
 | L2 | Achievements (later) | Nothing | Push (Home) | None | "None yet" | — | Works offline | — |
 | L3 | Leadership Report, Share card (later) | A finished term | Push (Term result) | Image render | — | Share sheet missing → Copy | Works offline | — |
 | L4 | Promotion, People list, Person detail, Reshuffle, House vote, Budget session, No-confidence motion (CM level) | A career at CM or PM level | Replace (game states) or push (people) | — | — | — | Works offline | Decided with the CM level |
+
+### 1.8 Where money appears (v1.1)
+
+The PRD's F18 holds the rules. The two ways in, and the only way out to pay:
+
+```mermaid
+flowchart TD
+  END1(("First career has ended")) --> HOME["Home: a plain Scenario packs row"]
+  END1 -->|"after day 48 only"| RESULT["Term result: one line, once per career"]
+  HOME --> PACKS["Scenario packs"]
+  RESULT --> PACKS
+  PACKS -.-> SAMPLE["Sample file"]
+  PACKS -.-> TERMS["Refunds"]
+  PACKS -->|"Buy"| SHEET["Google Play's payment sheet"]
+  SHEET -->|"paid"| OWNED["Card shows Play"]
+  SHEET -->|"closed or declined"| PACKS
+  SHEET -->|"bank not answered yet"| WAIT["Card shows Waiting"]
+  WAIT -->|"Google confirms"| OWNED
+  WAIT -->|"Google declines"| PACKS
+  OWNED -->|"Play"| RUN["The scenario's own Desk"]
+  RUN -->|"ends, or Quit"| PACKS
+  OWNED -->|"refunded"| PACKS
+```
+
+- **Before the first career has ended,** none of this exists for the player.
+- **A crisis ending never links to it.** After one, the row is simply there on Home.
 
 ---
 
@@ -239,6 +270,20 @@ Android's back button and gesture. Back never undoes a decision (rule 13) and ne
 **Taps from the ending screen to the next decision: 3** (New career, Start, option). It was 6: New career, state, Start, confirmation, intro, option.
 - **What got cut:** the pre-selection, the confirmation dropped when nothing is lost, and the intro banner.
 - **From the decisive tap:** 5 taps in all.
+
+### Journey 4 (v1.1): a finished career → a paid pack
+
+| Step | They see | They decide | What could confuse them | Where it could fail, and what happens |
+|---|---|---|---|---|
+| 1 | **Term result,** and under it one line: "Another story: Budget Crisis, 24 days. ₹49, once." | **Tap 1:** the line, or ignore it. It won't show again in the next career until that term ends | **"Do I need this to become CM?"** The won text above it says the CM level is free | Offline → the line shows no price |
+| 2 | **Scenario packs:** the card with its days, files, endings and price | **Tap 2:** "Try a sample file", or go straight to Buy | **"Does it change my career?"** The card says "Its own story. Your career stays as it is." | Google Play doesn't answer → the message after 10 seconds. Nothing is lost |
+| 3 | The sample file | Back to the card | It looks like a real day. It's marked "Sample", and choosing changes nothing | — |
+| 4 | The card | **Tap 3:** Buy ₹49 | — | Two fast taps open one sheet |
+| 5 | **Google Play's sheet** (UPI, card or balance) | Pays, or closes it | This is Google's screen, not ours | Closed or declined → back to the card, nothing charged. The bank is slow → "Waiting". The app is killed → the next launch finds the purchase |
+| 6 | The card now says "Play" | **Tap 4:** Play | — | — |
+| 7 | The scenario's Day 1 | An option | The strip names the scenario instead of the ladder | A refund later locks the scenario, never the career |
+
+**Taps from the Term result to a purchase: 2** (the line, Buy), or 4 with the sample file. After that, Google's own sheet decides.
 
 ---
 

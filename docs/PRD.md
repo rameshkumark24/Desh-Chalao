@@ -1,6 +1,6 @@
 # Desh Chalao: Product Requirements
 
-**Version 1.4 · 2026-12-23.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md), how the screens connect is in [APP-FLOW.md](APP-FLOW.md), how they look is in [DESIGN.md](DESIGN.md), and what can go wrong is in [EDGE-CASES.md](EDGE-CASES.md). Read it before touching code.
+**Version 1.5 · 2026-12-23.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md), how the screens connect is in [APP-FLOW.md](APP-FLOW.md), how they look is in [DESIGN.md](DESIGN.md), what can go wrong is in [EDGE-CASES.md](EDGE-CASES.md), and how it earns money is in [MONETISATION.md](MONETISATION.md). Read it before touching code.
 - **It stands alone.** [IDEA.md](IDEA.md), [RESEARCH.md](RESEARCH.md) and [COMPETITORS.md](COMPETITORS.md) are the background it was built from. Where a reason lives there, it's cited as I§, R§ or C§.
 - **If they disagree, this file wins.** Change this file first, then the code.
 - **What vs how:** this file holds the what and the why. How it is built belongs in the TRD.
@@ -313,13 +313,48 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
   - Play's Data safety form says "No data collected" and "No data shared" (§8).
 - **Does not:** include any ad, analytics, crash-reporting or sign-in SDK.
 
+### F18. Scenario packs and the Store (v1.1)
+
+**This is not in the first version.** It's here so the build plan schedules it. It rests on three recommendations that need your yes before v1.1 is built (§10 #9, #17, #18). The reasons and numbers are in [MONETISATION.md](MONETISATION.md).
+
+- **Does:** sells short extra stories, once each, through Google Play. The ladder stays free.
+  - **A pack is a scenario of its own:** about 24 days, 15 new files plus the recurring ones, its own start, goal and 2–3 endings. It has its own save and never touches the career.
+  - **The first pack** is Budget Crisis, at ₹49.
+  - **One screen, "Scenario packs", sells and plays them.** Each pack is a card with its name, one line about the story, its days, files and endings, and the price from Google Play. Its buttons are "Try a sample file" and "Buy ₹49". An owned pack shows "Play", or "Continue · Day 7 of 24".
+  - **Below the packs:** "Restore purchases" and "Refunds".
+  - **Before the player's first career has ended, the game says nothing about packs or prices.** After that:
+    - Home has a plain "Scenario packs" row. It also shows whenever Google Play reports an owned pack, for example after a reinstall;
+    - the Term result, won or lost, may show one line under the result: "Another story: Budget Crisis, 24 days. ₹49, once." At most once per career. Offline, the line shows no price.
+  - **About** gets a "Restore purchases" row.
+- **Acceptance:**
+  - Given a first career in progress, when every screen is opened, then none mentions a pack or a price. The only exceptions are "Restore purchases" in About, and the Home row for a player who already owns a pack.
+  - Given any crisis ending, then it never mentions packs.
+  - Given a player who ended a career in v1, when v1.1 is installed over it, then the Home row shows.
+  - Given Buy is tapped, then Google Play's own sheet opens with the same price the card showed.
+  - Given the purchase is confirmed, then the card changes to "Play" without a restart, and Play Console shows the order as acknowledged.
+  - Given the player closes Google's sheet, then nothing is charged, no error shows, and Buy works again.
+  - Given a pending payment, then the card says "Waiting for your payment. The pack unlocks by itself when Google confirms it.", also after a restart.
+  - Given a new phone with the same Google account, then an owned pack shows "Play" without paying again.
+  - Given a refund, when the app is next opened or resumed online, then the pack shows "This pack is no longer owned" and Buy. The career is unchanged.
+  - Given "Try a sample file", then one full file from the pack shows with its options and arrows, and choosing changes nothing.
+- **When it fails:**
+  - **Offline:** "Needs internet to buy. Everything you own still works."
+  - **Google Play doesn't answer in 10 seconds:** "Can't reach Google Play. Everything you own still works."
+  - **The payment is declined:** "The payment didn't go through. You weren't charged." with Buy.
+  - **Nothing for sale:** "Nothing to buy right now."
+- **Does not:**
+  - sell a level, a meter, money for the fund, or anything that changes the career;
+  - show a pop-up, a badge, a countdown or a crossed-out price;
+  - open a web page to pay, or accept UPI, cards or codes outside Google Play;
+  - store what's owned, or lock a pack because Google Play didn't answer.
+
 ---
 
 ## 5. Not in v1
 
 | Item | Why it waits | What brings it in |
 |---|---|---|
-| **v1.1: the first paid pack.** This brings the Store screen, Google Play billing, and Restore purchases. The pack is one scenario pack of about 15 files at ₹99, either Monsoon Failure or Budget Crisis | v1 must first show that people play. Selling needs payment handling and puts the developer's address on the listing, which has been accepted | v1 is public. It's built during the 60 days of waiting for the go result, and ships about 2 months after launch |
+| **v1.1: the first paid pack** (F18). This brings the Scenario packs screen, Google Play billing, and Restore purchases. The pack is Budget Crisis, a 24-day scenario with 15 new files, at ₹49 | v1 must first show that people play. Selling needs payment handling and puts the developer's address on the listing, which has been accepted | v1 is public. It's built during the 60 days of waiting for the go result, and ships about 2 months after launch |
 | **The CM level:** the state government desk, six meters and a state treasury, a state cabinet with morale and loyalty, the promotion ceremony, People screens, reshuffles, House votes and a state budget session | Content volume is the main cost. It's built only if v1 finds players | The go result (I§ Business verdict §7): within 60 days of public launch, 1,000+ organic installs a month and a D7 of 6% or more. D7 can't be measured yet (§10 #7) |
 | **The PM level:** the Union desk, Treasury, six ministers, the general election and a no-confidence motion | It comes after the CM level | The CM level ships and holds players |
 | **A free "second chance", once per term**, replacing the dropped ad | It belongs to the no-confidence motion | The CM level |
@@ -388,8 +423,17 @@ How the screens connect, what back does on each, and every state each one can be
 | No email app / no browser | Shows the address or link as text, with Copy | Closes it |
 | Something went wrong (full screen) | "Your career is saved." Restart and Email the error (voluntary) | Leaves the app |
 
+**v1.1 screens** (F18):
+
+| # | Screen or dialog | Purpose | What it shows with no data | Back does |
+|---|---|---|---|---|
+| 11 | Scenario packs (the Store) | Every pack: what's inside, a sample file, Buy or Play, Restore purchases, Refunds | "Nothing to buy right now." Offline: owned packs still play | Returns to where it came from (Home or Term result) |
+| — | Sample file (dialog) | One full file from the pack. Choosing changes nothing | Never empty, because it ships in the app | Closes it |
+| — | Refunds (dialog) | The refund terms (C16) | Fixed text | Closes it |
+
+A pack is played on the Desk, Outcome, Explainer, Term result and Crisis ending screens, with the scenario's name where the ladder strip would be. Its endings lead back to Scenario packs.
+
 **Later screens** (see §5):
-- Store, Restore purchases (v1.1);
 - Promotion, People list, Person detail, Reshuffle;
 - House vote, Budget session, No-confidence motion;
 - Leadership Report, Share card;
@@ -398,7 +442,6 @@ How the screens connect, what back does on each, and every state each one can be
 Their empty states:
 - **Library:** "Decide files to unlock explainers".
 - **Achievements:** "None yet".
-- **Store when offline:** "Needs internet to buy. Everything you own still works."
 
 ---
 
@@ -456,7 +499,7 @@ Their empty states:
 28. **A damaged save is never silently replaced.** The player is offered the backup.
 29. **An older app never opens or overwrites a save from a newer one.**
 30. **Updates always carry older saves forward.** No update may make an existing career unplayable.
-31. **Saves hold game state only.** That includes the list number of the name and the first-run flags (welcome seen, hints shown). They never hold typed text, clock times or device details.
+31. **Saves hold game state only.** That includes the list number of the name and the first-run flags (welcome seen, hints shown). They also remember that a career has ended at least once, from v1 on, so v1.1 knows who may see packs (F18). They never hold typed text, clock times or device details.
 
 ### 7.5 Who sees what
 32. **The player sees** their own meters, fund, day, the election rule and their past explainers. They never see future files, or the size of an option's effects before choosing it.
@@ -485,14 +528,15 @@ Their empty states:
     "Anywhere" covers the title, icon, store art, game art, themes and purchase names.
 
 ### 7.8 Money (from v1.1)
-46. **One-time purchases only,** sold only through Google Play: scenario packs (₹49–99) and office themes (₹49). Never ads, subscriptions, consumables, loot boxes or real-money play.
+46. **One-time purchases only,** sold only through Google Play: scenario packs (₹49–99, the first at ₹49) and office themes (₹49). Never ads, subscriptions, consumables, loot boxes or real-money play.
 47. **A purchase unlocks only when Google Play reports it as bought** and its signature checks out. A pending purchase never unlocks; it says it's waiting.
 48. **Owning is a state, not a count.** Buying, restoring and relaunching all lead to the same "owned", and an item is never granted twice. Every purchase is acknowledged as soon as it's granted, because Google refunds unacknowledged purchases after three days.
 49. **Ownership is read from Google Play at every launch and resume,** and the app stores none of it. A refunded or revoked item locks again.
 50. **Prices are Google Play's, in ₹,** shown in full before buying.
     - There are no countdowns, "sale" timers, struck-through prices, guilt-wording or repeated prompts.
     - Packs are mentioned at most once per career, neutrally, at the end of a term.
-51. **Packs never block the ladder.** MLA → CM → PM is free, always.
+    - Nothing mentions them before the player's first career has ended, on a crisis ending, or on the Desk (F18).
+51. **Packs never block the ladder.** MLA → CM → PM is free, always. A pack is played beside the career and never changes it.
 52. **No purchase is worded as helping, donating to or supporting the real country.**
 53. **Purchases come back with the same Google account,** on a new phone or after a reinstall.
 
@@ -511,7 +555,7 @@ Their empty states:
 | Fund | never below 0 |
 | First-run hints | 3, each shown once |
 | Explainer per file | 1, shown once per career |
-| Pack mentions | 1 per career |
+| Pack mentions | 0 in the first career, then 1 per career, on the Term result |
 | Text sizes | 2 |
 | Download size | under 40 MB |
 | Grievance | acknowledged within 48 hours, resolved within one month |
@@ -551,8 +595,8 @@ These are product requirements. Each is checked before every release unless it s
 | C12 | **Licences:** every library, font, icon and sound is credited under its licence. Nothing licensed NC, SA, GPL or AGPL. No AI-generated art | R§2.11 | The Credits screen against the asset list |
 | C13 | **Technical gates:** target API 36; 16 KB memory pages; edge-to-edge layout. Tested on Android 15/16 and on a 2–3 GB phone | R§0 #9, R§3 #6, #12 | Play Console upload checks; the device test |
 | C14 | Before production: a closed test with 12 testers opted in for 14 days in a row.<br>**When (decided 2026-12-23):** the closed test runs during the state elections expected in February–March 2027, and the public launch comes after the last result. Look up the Election Commission's dates before setting either date | R§3 #1; EDGE-CASES.md WORLD-5 | Play Console; the release checklist |
-| C15 | **v1.1 payments:**<br>• Google Play billing only;<br>• enrolled in the 15% service-fee tier;<br>• pending purchases handled;<br>• a current Billing Library version;<br>• refunds follow Google Play's policy, with one line saying so in the Terms;<br>• rules 46–53 hold;<br>• the developer's address shows on the listing, which is accepted | R§2.7, R§2.10 | Billing tests; Play Console |
-| C16 | **Terms** (web): the game is fiction; it has no government link; purchases go through Google Play under its refund policy; how to report a wrong fact; Indian law; contact details | R§2.12 | The web page |
+| C15 | **v1.1 payments:**<br>• Google Play billing only;<br>• enrolled in the 15% service-fee tier;<br>• pending purchases handled;<br>• a current Billing Library version;<br>• refunds: Google Play first, then our own terms (C16);<br>• rules 46–53 hold;<br>• the developer's address shows on the listing, which is accepted | R§2.7, R§2.10 | Billing tests; Play Console |
+| C16 | **Terms** (web): the game is fiction; it has no government link; purchases go through Google Play; the refund terms in MONETISATION.md §8 (from v1.1); how to report a wrong fact; Indian law; contact details | R§2.12 | The web page |
 | C17 | **Accounts:** 2-step verification on the Google account that owns Play Console and on GitHub. The upload key and passwords never go into the public repo | R§1 D1 | Before the first upload, and before every push |
 | C18 | A free public trademark search for "Desh Chalao" before the first launch | R§2.13 | Once |
 
@@ -562,10 +606,10 @@ These are product requirements. Each is checked before every release unless it s
 
 | # | What | Why | Where it's kept | Who else receives it (by name; every SDK) | How long | What allows it |
 |---|---|---|---|---|---|---|
-| D1 | The career save, and one won career kept aside in the same form: state, level, day, meters, fund, choices made, recent files, the name's list number. Also the settings and first-run flags, and later the on-device achievements | To play and continue the game | On the phone, in the app's private storage, each with one backup copy | **Nobody.** The app's code and its libraries (React Native, Expo modules) run on the phone and send nothing. If the player has Android backup on, **Google** keeps a copy in the player's own Google account under Google's terms. We never see it | Until the player erases progress or uninstalls. The Android backup follows the player's Google settings, so an old copy may stay with Google until the next backup | **The service needs it.** It never leaves the phone through us, so Play doesn't count it as collected. The player's own backup isn't counted either |
+| D1 | The career save, and one won career kept aside in the same form: state, level, day, meters, fund, choices made, recent files, the name's list number. Also the settings, the first-run flags and whether a career has ever ended. From v1.1, one save per scenario pack. Later, the on-device achievements | To play and continue the game | On the phone, in the app's private storage, each with one backup copy | **Nobody.** The app's code and its libraries (React Native, Expo modules) run on the phone and send nothing. If the player has Android backup on, **Google** keeps a copy in the player's own Google account under Google's terms. We never see it | Until the player erases progress or uninstalls. The Android backup follows the player's Google settings, so an old copy may stay with Google until the next backup | **The service needs it.** It never leaves the phone through us, so Play doesn't count it as collected. The player's own backup isn't counted either |
 | D2 | Owned packs (v1.1): product IDs. The purchase token, order ID and signature are held in memory only | To unlock what was bought, and acknowledge it | **Nowhere by us.** Google Play holds the purchase, and the app asks at each launch | **Google** (Google Play Billing Library and the Play Store app) | We store nothing | **The service needs it:** a purchase the player asked for |
 | D3 | Payment details: card or UPI, the buyer's name and billing address | To take payment | Google | **Google** only (Google Play's billing). The app never sees them | Google's policy | Google's terms with the buyer. The app never accesses them |
-| D4 | Support and grievance emails: the sender's address, any name in it, and the message. Reports also carry the file ID, language and app version | To answer the person; the grievance duty | The game's own Gmail inbox | **Google** (Gmail, the mail provider) | Deleted 90 days after the issue is resolved. A threat is kept until the police complaint about it is closed | **The person chose to write.** This is a "voluntarily provided" use under India's data law (an assumption), plus the e-commerce grievance duty. For senders under 18, see accepted risk K5 |
+| D4 | Support and grievance emails: the sender's address, any name in it, and the message. Reports also carry the file ID, language and app version. From v1.1, refund requests carry the Google Play order number | To answer the person; the grievance duty | The game's own Gmail inbox | **Google** (Gmail, the mail provider) | Deleted 90 days after the issue is resolved. A threat is kept until the police complaint about it is closed | **The person chose to write.** This is a "voluntarily provided" use under India's data law (an assumption), plus the e-commerce grievance duty. For senders under 18, see accepted risk K5 |
 | D5 | The testers' Google account emails (12 people) | Play's closed test needs testers who stay opted in | Play Console's tester list | **Google** (Play Console) | Removed once production access is granted | **Consent:** they agreed to test |
 | D6 | The testers' answers: four per tester, with no names | The go/stop decision and fixing files | A Google Form with email collection off | **Google** (Google Forms) | Deleted once v1 is public | **Consent:** they answer voluntarily |
 | D7 | Who wrote and reviewed each file, as short codes (W1, R2) | The content audit trail (rule 43) | The content sheets in the public GitHub repo. The code-to-name list stays only on the developer's PC | **GitHub** (public), codes only | As long as the repo exists | **Consent:** the writers and reviewers agree to their code being used |
@@ -602,6 +646,7 @@ These are product requirements. Each is checked before every release unless it s
 | Report a wrong fact | गलत तथ्य बताएं | The report button | report a bug, feedback (for this) |
 | Your Party · Ruling Alliance · Opposition | पार्टी · सत्तारूढ़ गठबंधन · विपक्ष | The only party names | any invented or real party name or initials. In Hindi, never आपकी पार्टी: it can be read as "AAP's party" |
 | the Assembly · the House · the Upper House · the Head of State · the Governor | सदन · उच्च सदन · राष्ट्राध्यक्ष · राज्यपाल. "The Assembly" and "the House" share सदन unless the reviewer finds a generic word that isn't an institution's official name | Generic institutions | see the never-use list below |
+| scenario (v1.1) | परिदृश्य | The short story inside a pack, played beside the career | mission, DLC, chapter, campaign |
 | scenario pack · office theme (v1.1) | परिदृश्य पैक · ऑफिस थीम | The things for sale | "unlock the next level", donation, support |
 
 **Never use, anywhere, in English or Hindi:**
@@ -636,6 +681,7 @@ These are genuinely undecided. Don't guess them in code: ask, then record the an
    - accept an analytics tool, which would change the data table, the privacy promise and the children's-data position.
 8. **The Play account's creation date.** If it was created after 13 Nov 2023, the 12-tester, 14-day closed test applies (assumed yes).
 9. **The pack format (v1.1):** is a scenario pack its own short scenario, or extra files mixed into the career?
+   - **Recommended: its own scenario.** The buyer can see what they bought, and a refund can't damage a career. F18 is written that way. Decide before v1.1 is built.
 10. **Updates:** "user get update" was read as two things: promotion level by level, and new levels arriving as Play updates. Both are designed in. Confirm.
 
 **Answered on 2026-12-23** ("yes to all six"). The numbers stay, because other files point to them.
@@ -646,6 +692,13 @@ These are genuinely undecided. Don't guess them in code: ask, then record the an
 14. **First names only: yes.** Now in rule 39 and F4 (INPUT-8).
 15. **The Hindi for "Your Party": just पार्टी,** once the Hindi reviewer agrees, and before the first file is written. If the reviewer objects, this reopens. Now in §9 (TEXT-8).
 16. **Launch timing: the closed test runs during the early-2027 state elections, and the public launch comes after the last result.** Now in C14 (WORLD-5).
+
+**New on 2026-12-23, from MONETISATION.md.** Decide before v1.1 is built. F18 is written as if the answer is yes.
+
+17. **The first pack's price:** ₹49 instead of ₹99?
+    - **Recommended: yes.** The 1% of buyers behind the ₹99 plan came from a ₹49 product.
+18. **Our own refund promise:** a full refund for any reason within 14 days, and at any time if the pack doesn't work or a child bought it?
+    - **Recommended: yes.** Google asks developers to have a policy of their own. A refund costs at most ₹41.65.
 
 ---
 
@@ -692,6 +745,7 @@ Each of these is a decision, not an accident.
 **How its numbers are read:**
 - **The dates:** launch now waits for the early-2027 election results (C14), so launch + 90 days falls later than the "May 2027" in the quote.
 - **Organic installs:** Play Console's acquisition report, counting the sources Google Play search and explore.
+- **The money rule's "drop to ₹49":** the first pack already starts at ₹49 (§10 #17), so the one change left is a different pack.
 - **Pack buyers:** pack orders in Play Console, divided by new installs over the same 60 days.
 - **D7: no source exists yet** (§10 #7). Until that's decided, the users half of the stop rule can't fully be applied.
 
@@ -708,3 +762,4 @@ Each of these is a decision, not an accident.
 | 1.2 | 2026-12-10 | **From the app-flow map (APP-FLOW.md).**<br>• **Screens, 12 → 10:** Welcome became New career's first-run banner; Career intro became the Day 1 Desk banner; the Desk split into Desk and Outcome; Election, To be continued and defeat merged into Term result.<br>• **Taps:** first decision in 4 taps instead of 6. A relaunch with a career in progress opens on the Desk.<br>• **Additions:** the Desk's ⋯ menu (Report a wrong fact); the union-territory note; replay pre-selection; Open storage settings; the crisis ending names the warning day; Settings links fold into About; a back column in §6.<br>• **Rules and questions:** rule 1 confirms only when something would be lost; open question 11 added |
 | 1.3 | 2026-12-23 | **From the approved design (DESIGN.md) and the edge cases (EDGE-CASES.md).**<br>• **Relaunch (F2, F5):** an explainer, ending or Term result the player hasn't seen opens first.<br>• **New career (F4):** current official state names; the union-territory line is always in view.<br>• **Wording (F5, F7, F10, F12):** "Couldn't save" outside the Desk; the crisis ending names both days; the won result says to keep the game installed; Erase opens Language at once.<br>• **Rules made exact:** 11, 15 and 20 (what happens on the line, the order of follow-ups, a last resort); 14 (a new screen ignores touches for 350 ms); 32 (effect sizes are hidden only before choosing).<br>• **Rules widened:** 35 (both ending screens say "A fictional game"); 40 (no real town, river, dam or office).<br>• **Data table:** D1 notes that Google may hold an old backup; D4 keeps threats until the police complaint is closed.<br>• **Credits (F13):** Material Symbols and the three fonts.<br>• **New open questions:** 12 to 15 |
 | 1.4 | 2026-12-23 | **The developer's yes to all six edge-case decisions** (§10 #11–#16).<br>• **Won careers:** the latest win is kept aside while a new career is played (rules 1, 6, 26; F3, F4, F10, F11; D1).<br>• **The draw:** skips a file with no way out (rule 15).<br>• **Recurring files:** at least N + 1, starting with N = 7 and 8 files (rule 16, F14, §7.10).<br>• **Names:** first names only (rule 39, F4).<br>• **Hindi:** "Your Party" is just पार्टी, once the Hindi reviewer agrees (§9).<br>• **Launch:** the closed test runs during the early-2027 state elections, the public launch after the last result (C14) |
+| 1.5 | 2026-12-23 | **From MONETISATION.md: the money model.**<br>• **F18 added:** scenario packs and the Store, for v1.1.<br>• **The first pack:** Budget Crisis at ₹49 instead of ₹99, as its own 24-day scenario beside the career.<br>• **When packs are mentioned** (rule 50): never before the first career has ended, never on a crisis ending.<br>• **From v1:** the save remembers that a career has ended (rule 31, D1).<br>• **Refunds:** our own terms after Google's (C15, C16, D4).<br>• **New open questions:** 17 and 18; #9 now has a recommendation |

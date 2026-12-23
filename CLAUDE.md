@@ -3,6 +3,7 @@
 An offline, single-player Android card game.
 - **Before touching code,** read [docs/PRD.md](docs/PRD.md) for what the game does, then [docs/TRD.md](docs/TRD.md) for how it's built.
 - **Before building a screen,** read [docs/DESIGN.md](docs/DESIGN.md). **Before calling a slice done,** run the "Prove it" line of every item it owns in [docs/EDGE-CASES.md](docs/EDGE-CASES.md).
+- **Before touching packs, prices or purchases,** read [docs/MONETISATION.md](docs/MONETISATION.md).
 - **Record new decisions there:** product decisions in the PRD (and its change log), technical ones as new rows in the TRD decision log. Never edit old rows.
 
 ## Commands

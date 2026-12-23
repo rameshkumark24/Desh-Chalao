@@ -1,6 +1,6 @@
 # Desh Chalao: Edge cases
 
-**Version 1.1 · 2026-12-23.** Everything that can go wrong with this app, ranked, each with a way to prove it's handled. Built from [PRD.md](PRD.md), [TRD.md](TRD.md), [APP-FLOW.md](APP-FLOW.md), [RESEARCH.md](RESEARCH.md) and [DESIGN.md](DESIGN.md).
+**Version 1.2 · 2026-12-23.** Everything that can go wrong with this app, ranked, each with a way to prove it's handled. Built from [PRD.md](PRD.md), [TRD.md](TRD.md), [APP-FLOW.md](APP-FLOW.md), [RESEARCH.md](RESEARCH.md) and [DESIGN.md](DESIGN.md).
 - **Building a slice?** Find your slice number in the [ranking](#the-ranking), build what each item asks for, and run its **Prove it** before calling the slice done.
 - **If this file and the PRD disagree,** the PRD wins.
 - **Nothing here has been run on a phone.** No screens exist yet. These come from the docs, the installed library code, Google's pages and small simulations. An item says so where it rests on memory or on reading code alone.
@@ -16,13 +16,13 @@
 
 ## The short version
 
-**106 items:** 56 in your nine categories, and 50 in six I added.
+**109 items:** 59 in your nine categories, and 50 in six I added.
 
 | When | Items | What it means |
 |---|---|---|
-| **First** | 7 | Before the save format or the engine is built. Free today, nearly impossible once players hold saves |
+| **First** | 8 | Before the save format or the engine is built. Free today, nearly impossible once players hold saves |
 | **Before v1** | 83 | Must be handled before the public launch |
-| **v1.1** | 7 | Ships with the first paid pack |
+| **v1.1** | 9 | Ships with the first paid pack |
 | **Can wait** | 9 | Known, and accepted for now |
 
 **The ten most likely to ship unnoticed,** because every ordinary test passes:
@@ -150,7 +150,9 @@ The developer said yes to all six. The PRD holds the rules now.
 | **12** (3 × 4) | [WORLD-3](#world-3-a-new-law-overtakes-an-explainer) | A new law overtakes an explainer | Explainer | Before v1 | slices 14–16 and you |
 | **12** (3 × 4) | [WORLD-4](#world-4-a-real-disaster-matches-todays-file) | A real disaster matches today's file | Desk | Before v1 | slices 14–16, 18 |
 | **12** (4 × 3) | [WORLD-5](#world-5-launch-week-is-election-week) | Launch week is election week | Play listing | Before v1 | slices 17, 18 and you |
+| **12** (3 × 4) | [MONEY-9](#money-9-a-new-phone-and-the-pack-isnt-there) | A new phone, and the pack isn't there | Home, About, Store | v1.1 | v1.1 slices |
 | **12** (3 × 4) | [SHIP-11](#ship-11-leave-it-alone-for-a-year-and-play-stops-you-fixing-it) | Leave it alone for a year, and Play stops you fixing it | Play Console | Can wait | you |
+| **10** (5 × 2) | [MONEY-10](#money-10-v11-cant-tell-who-has-finished-a-career) | v1.1 can't tell who has finished a career | Home | First | slice 6 |
 | **10** (2 × 5) | [FIRST-5](#first-5-the-splash-that-never-goes-away) | The splash that never goes away | Splash, every start | Before v1 | slices 1, 2 |
 | **10** (5 × 2) | [NET-2](#net-2-the-copy-button-has-nothing-to-copy-with) | The Copy button has nothing to copy with | No email app dialog | Before v1 | slice 11 |
 | **10** (2 × 5) | [NET-6](#net-6-a-library-starts-using-the-network) | A library starts using the network | Release build | Before v1 | slice 1 |
@@ -162,6 +164,7 @@ The developer said yes to all six. The PRD holds the rules now.
 | **10** (2 × 5) | [SHIP-3](#ship-3-a-bad-update-cant-be-taken-back) | A bad update can't be taken back | Play rollout | Before v1 | slice 18 |
 | **10** (2 × 5) | [SHIP-6](#ship-6-the-key-or-the-account-is-gone) | The key or the account is gone | Signing key | Before v1 | you |
 | **10** (2 × 5) | [MONEY-7](#money-7-every-honest-buyer-is-refused) | Every honest buyer is refused | Store | v1.1 | v1.1 slices |
+| **10** (5 × 2) | [MONEY-8](#money-8-the-buyer-changes-their-mind-or-the-card-is-declined) | The buyer changes their mind, or the card is declined | Store | v1.1 | v1.1 slices |
 | **9** (3 × 3) | [LIFE-3](#life-3-the-save-finishes-after-the-player-has-left) | The save finishes after the player has left | Desk, Home | Before v1 (nearly free) | slices 8–9 |
 | **9** (3 × 3) | [LIFE-4](#life-4-the-screen-is-rebuilt-in-the-middle-of-a-decision) | The screen is rebuilt in the middle of a decision | Desk | Before v1 (nearly free) | slices 8–9, 11 |
 | **9** (3 × 3) | [INPUT-6](#input-6-an-apostrophe-a-quote-mark-or-a-comma-shifts-the-columns) | An apostrophe, a quote mark or a comma shifts the columns | Content sheet | Before v1 (nearly free) | slice 3 |
@@ -196,7 +199,7 @@ The developer said yes to all six. The PRD holds the rules now.
 | **6** (2 × 3) | [SAVE-9](#save-9-a-save-with-impossible-values) | A save with impossible values | Save file, Desk | Before v1 (nearly free) | slice 6 |
 | **6** (3 × 2) | [TEXT-4](#text-4-the-language-changes-halfway) | The language changes halfway | Outcome, Settings | Before v1 (promise) | slice 11 |
 | **6** (3 × 2) | [TEXT-6](#text-6-continue-to-day-49) | "Continue to day 49" | Outcome | Before v1 (nearly free) | slices 8–9, 10 |
-| **6** (2 × 3) | [MONEY-5](#money-5-a-refund-in-the-middle-of-a-packs-career) | A refund in the middle of a pack's career | Desk, Store | v1.1 | v1.1 slices |
+| **6** (2 × 3) | [MONEY-5](#money-5-a-refund-in-the-middle-of-a-pack) | A refund in the middle of a pack | Desk, Store | v1.1 | v1.1 slices |
 | **6** (3 × 2) | [FIRST-4](#first-4-a-fresh-install-isnt-empty) | A fresh install isn't empty | Cold start | Can wait | slice 6 |
 | **6** (3 × 2) | [NET-5](#net-5-one-tap-two-emails) | One tap, two emails | Desk ⋯ menu, About | Can wait | slice 11 |
 | **6** (2 × 3) | [DATA-6](#data-6-one-player-two-phones) | One player, two phones | Save file | Can wait | no owner needed |
@@ -256,6 +259,9 @@ Where each case you named went. Some can't happen in this app; those have a chec
 | Network drops after the charge | MONEY-2 |
 | A webhook delivered twice, or never | There are no webhooks. The same failures arrive as MONEY-3 and MONEY-1 |
 | A refund | MONEY-5 |
+| The buyer cancels, or the payment is declined | MONEY-8 |
+| Restoring on a new phone | MONEY-9, MONEY-6 |
+| Asking for money too early | MONEY-10 |
 | A subscription lapsing while offline | No subscriptions (rule 46). An offline owner is MONEY-4 |
 | **9. Abuse** | |
 | Spam | ABUSE-3, SHIP-4 |
@@ -764,7 +770,7 @@ The PRD's player has a 2–3 GB phone, often small, old and full. Rotation can't
 
 ## 8. Money, from v1.1
 
-v1 takes no money, so all of this waits for the first pack. There's no server, so there are no webhooks: the phone asks Google Play at every launch and resume. There are no subscriptions either (rule 46).
+v1 takes no money, so nearly all of this waits for the first pack (PRD F18). Only MONEY-10 belongs in v1. There's no server, so there are no webhooks: the phone asks Google Play at every launch and resume. There are no subscriptions either (rule 46).
 
 ### MONEY-1: The bank hasn't answered yet
 
@@ -780,7 +786,7 @@ v1 takes no money, so all of this waits for the first pack. There's no server, s
 
 **15** (likelihood 3 × damage 5) · **v1.1** · v1.1 slices
 
-- **Trigger:** Google takes the ₹99, then the network drops or the app is closed before we hear about it. Or our confirmation back to Google fails.
+- **Trigger:** Google takes the ₹49, then the network drops or the app is closed before we hear about it. Or our confirmation back to Google fails.
 - **If unhandled:** The player paid and has nothing. If we never confirm, Google refunds the purchase after three days and takes the pack back.
 - **Should:** The next launch finds the purchase, unlocks the pack and confirms it. The player does nothing.
 - **Fix:** Client: the ownership check at launch and resume, which keeps confirming until it works.
@@ -806,15 +812,15 @@ v1 takes no money, so all of this waits for the first pack. There's no server, s
 - **Fix:** Client: the billing module keeps three states: owned, not owned, unknown.
 - **Prove it:** Test: a fake Google Play that never answers → the message after 10 seconds. One that fails → unknown, and the career using the pack goes on. By hand on an emulator: `adb shell pm disable-user --user 0 com.android.vending`.
 
-### MONEY-5: A refund in the middle of a pack's career
+### MONEY-5: A refund in the middle of a pack
 
 **6** (likelihood 2 × damage 3) · **v1.1** · v1.1 slices
 
-- **Trigger:** The player gets a refund on Day 20, and today's file on the Desk comes from that pack.
-- **If unhandled:** The career is stuck on a file it may no longer show, or the pack stays free for good.
-- **Should:** The same as a withdrawn file: another file for the same day, past effects kept, and the career goes on. This depends on what a pack is (PRD §10 #9). TRD §4 currently plans to stop the career.
-- **Fix:** Client: the draw and the load check.
-- **Prove it:** Test: a save whose file belongs to a pack that isn't owned → a new file, same day. By hand: refund a tester's order in Play Console, then reopen the app.
+- **Trigger:** The player is on Day 7 of the pack's scenario on the Desk when the refund goes through.
+- **If unhandled:** The pack stays free for good. Or the refund damages the free career, and a player who did nothing wrong loses it.
+- **Should:** At the next launch or resume the pack locks: "This pack is no longer owned", with Buy. Its save is kept, so buying again goes on from Day 7. The career is untouched, because a pack is its own scenario (PRD F18; it needs the yes in §10 #9).
+- **Fix:** Client: the ownership check, and a separate save for each pack (TRD D-29).
+- **Prove it:** Test: a pack save without ownership → Scenario packs, and `career.json` is the same, byte for byte. By hand: refund a tester's order in Play Console, then reopen the app.
 
 ### MONEY-6: The pack was bought with the other Google account
 
@@ -835,6 +841,36 @@ v1 takes no money, so all of this waits for the first pack. There's no server, s
 - **Should:** It's caught before release, with one real purchase on the exact build going out.
 - **Fix:** Build check: product IDs and the key come from one place. You: the release checklist.
 - **Prove it:** By hand: on the internal test track, a licence tester buys the pack. Pass: unlocked, and Play Console shows the order as acknowledged. Test: a bad signature stays locked and isn't confirmed.
+
+### MONEY-8: The buyer changes their mind, or the card is declined
+
+**10** (likelihood 5 × damage 2) · **v1.1** · v1.1 slices
+
+- **Trigger:** On the Store, the player opens Google's payment sheet and closes it. Or the bank says no.
+- **If unhandled:** An error that sounds like the player did something wrong, a Buy button that stays locked, or a "Are you sure?" that nags them. India's dark-pattern rules forbid nagging (RESEARCH.md §2.7).
+- **Should:** Closed: the card looks exactly as before. Declined: "The payment didn't go through. You weren't charged." Buy works again in both cases.
+- **Fix:** Client: the Store treats "cancelled" and "failed" as two different answers (TRD §5).
+- **Prove it:** Test: a fake Google Play returns cancelled → no message; failed → the message; Buy is unlocked after each. By hand with a licence tester: close the sheet, then pay with Google's always-declining test card.
+
+### MONEY-9: A new phone, and the pack isn't there
+
+**12** (likelihood 3 × damage 4) · **v1.1** · v1.1 slices
+
+- **Trigger:** The player moves to a new phone, or reinstalls, with the same Google account. No career has ended on this phone yet, so Home has no "Scenario packs" row.
+- **If unhandled:** "I paid and it's gone", with nowhere to look for it.
+- **Should:** The first launch asks Google Play, finds the pack, and Home shows the row. "Restore purchases" in About asks again. The scenario may start again from Day 1, because its save lived on the old phone.
+- **Fix:** Client: the row shows for an owned pack too (PRD F18). Google: ownership.
+- **Prove it:** By hand with a licence tester: buy, uninstall, reinstall, choose a language, open Home. Pass: the row is there and the pack plays without paying. Repeat in airplane mode, then reconnect and tap Restore purchases.
+
+### MONEY-10: v1.1 can't tell who has finished a career
+
+**10** (likelihood 5 × damage 2) · **First** · slice 6
+
+- **Trigger:** v1.1 shows packs only after a first career has ended. A v1 player has finished three, started a fourth, and then updates.
+- **If unhandled:** New career deleted the old ones, so nothing on the phone says they ever ended. Loyal players see no packs on Home for weeks. Or v1.1 shows packs to everybody, and new players are asked for money on day one.
+- **Should:** The first version already remembers one fact: a career has ended at least once.
+- **Fix:** Client: `careerEnded` in `Settings` from the first save format (PRD rule 31, TRD D-28).
+- **Prove it:** Test: end a career, start a new one → still true; Erase → false. By hand in v1.1: install v1, lose a career, start another, update. Pass: Home shows the row.
 
 ## 9. Abuse
 

@@ -461,6 +461,8 @@ Credits stay because a licence requires them. Everything else on that list doesn
 
 ## Business verdict
 
+> **Updated on 2026-12-23:** the price, the monthly money and the payout date below are replaced by [MONETISATION.md](MONETISATION.md). The first pack is planned at ₹49, not ₹99.
+
 **DO IT, with a stop rule.** Users and a first payout both need only ORDINARY numbers. A salary-sized income needs RARE ones. **This verdict rests on ASSUMED numbers** (installs, retention, how many players buy); each is labelled below.
 
 - **Written:** 2026-11-24, from IDEA.md, [RESEARCH.md](RESEARCH.md) and [COMPETITORS.md](COMPETITORS.md), including the USP.
