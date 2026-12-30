@@ -1,6 +1,6 @@
 # Desh Chalao: Monetisation
 
-**Version 1.0 · 2026-12-23.** How the game earns money, what it costs, and what must be proven before anyone pays.
+**Version 1.1 · 2026-12-30.** Version 1.1 records the developer's yes to all three questions below. How the game earns money, what it costs, and what must be proven before anyone pays.
 - **The PRD holds the rules** (F18 and §7.8). This file holds the numbers and the reasons. If they disagree, the PRD wins.
 - **Prices are in ₹,** because the game sells in India only (PRD C1).
 - **A linked number** was read on that page on 2026-12-23. **ASSUMED** is a guess. **DERIVED** is arithmetic from the numbers beside it. US$1 = ₹92.85 ([FX]).
@@ -15,9 +15,9 @@
 - **Why ₹49 and not ₹99:** the only evidence we have of what players pay is a ₹49 product, and a first pack is only 5–10 minutes of play per run. ₹99 has to keep half of the ₹49 buyers just to break even.
 - **What to expect:** about ₹500 a month in the likely case. This is a project that earns pocket money, not a business (§6).
 
-**Three parts need your yes before v1.1 is built.** The PRD is written as if you agreed:
+**The developer said yes to all three open parts on 2026-12-30:**
 
-| # | The question | My recommendation |
+| # | The question | The answer |
 |---|---|---|
 | 1 | Should the first pack cost ₹49 instead of ₹99? (PRD §10 #17) | **Yes** |
 | 2 | Should a pack be its own short scenario, played beside the career? (PRD §10 #9) | **Yes.** It costs about 2 more build sessions than IDEA.md planned (ASSUMED) |

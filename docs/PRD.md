@@ -1,6 +1,6 @@
 # Desh Chalao: Product Requirements
 
-**Version 1.5 · 2026-12-23.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md), how the screens connect is in [APP-FLOW.md](APP-FLOW.md), how they look is in [DESIGN.md](DESIGN.md), what can go wrong is in [EDGE-CASES.md](EDGE-CASES.md), and how it earns money is in [MONETISATION.md](MONETISATION.md). Read it before touching code.
+**Version 1.6 · 2026-12-30.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md), how the code is laid out is in [LLD.md](LLD.md), how the screens connect is in [APP-FLOW.md](APP-FLOW.md), how they look is in [DESIGN.md](DESIGN.md), what can go wrong is in [EDGE-CASES.md](EDGE-CASES.md), and how it earns money is in [MONETISATION.md](MONETISATION.md). Read it before touching code.
 - **It stands alone.** [IDEA.md](IDEA.md), [RESEARCH.md](RESEARCH.md) and [COMPETITORS.md](COMPETITORS.md) are the background it was built from. Where a reason lives there, it's cited as I§, R§ or C§.
 - **If they disagree, this file wins.** Change this file first, then the code.
 - **What vs how:** this file holds the what and the why. How it is built belongs in the TRD.
@@ -315,7 +315,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 
 ### F18. Scenario packs and the Store (v1.1)
 
-**This is not in the first version.** It's here so the build plan schedules it. It rests on three recommendations that need your yes before v1.1 is built (§10 #9, #17, #18). The reasons and numbers are in [MONETISATION.md](MONETISATION.md).
+**This is not in the first version.** It's here so the build plan schedules it. The developer approved its price, its format and its refund promise on 2026-12-30 (§10 #9, #17, #18). The reasons and numbers are in [MONETISATION.md](MONETISATION.md).
 
 - **Does:** sells short extra stories, once each, through Google Play. The ladder stays free.
   - **A pack is a scenario of its own:** about 24 days, 15 new files plus the recurring ones, its own start, goal and 2–3 endings. It has its own save and never touches the career.
@@ -680,8 +680,7 @@ These are genuinely undecided. Don't guess them in code: ask, then record the an
    - judge on installs alone;
    - accept an analytics tool, which would change the data table, the privacy promise and the children's-data position.
 8. **The Play account's creation date.** If it was created after 13 Nov 2023, the 12-tester, 14-day closed test applies (assumed yes).
-9. **The pack format (v1.1):** is a scenario pack its own short scenario, or extra files mixed into the career?
-   - **Recommended: its own scenario.** The buyer can see what they bought, and a refund can't damage a career. F18 is written that way. Decide before v1.1 is built.
+9. **The pack format (v1.1): answered on 2026-12-30.** A scenario pack is its own short scenario, played beside the career. The buyer can see what they bought, and a refund can't damage a career. Now in F18.
 10. **Updates:** "user get update" was read as two things: promotion level by level, and new levels arriving as Play updates. Both are designed in. Confirm.
 
 **Answered on 2026-12-23** ("yes to all six"). The numbers stay, because other files point to them.
@@ -693,12 +692,10 @@ These are genuinely undecided. Don't guess them in code: ask, then record the an
 15. **The Hindi for "Your Party": just पार्टी,** once the Hindi reviewer agrees, and before the first file is written. If the reviewer objects, this reopens. Now in §9 (TEXT-8).
 16. **Launch timing: the closed test runs during the early-2027 state elections, and the public launch comes after the last result.** Now in C14 (WORLD-5).
 
-**New on 2026-12-23, from MONETISATION.md.** Decide before v1.1 is built. F18 is written as if the answer is yes.
+**Answered on 2026-12-30** ("proceed with best recommendations"), together with #9 above. The reasons are in MONETISATION.md.
 
-17. **The first pack's price:** ₹49 instead of ₹99?
-    - **Recommended: yes.** The 1% of buyers behind the ₹99 plan came from a ₹49 product.
-18. **Our own refund promise:** a full refund for any reason within 14 days, and at any time if the pack doesn't work or a child bought it?
-    - **Recommended: yes.** Google asks developers to have a policy of their own. A refund costs at most ₹41.65.
+17. **The first pack's price: ₹49,** not ₹99. The 1% of buyers behind the ₹99 plan came from a ₹49 product. Now in F18.
+18. **Our own refund promise: yes.** A full refund for any reason within 14 days, and at any time if the pack doesn't work or a child bought it. A refund costs at most ₹41.65. Now in F18, C15 and C16.
 
 ---
 
@@ -763,3 +760,4 @@ Each of these is a decision, not an accident.
 | 1.3 | 2026-12-23 | **From the approved design (DESIGN.md) and the edge cases (EDGE-CASES.md).**<br>• **Relaunch (F2, F5):** an explainer, ending or Term result the player hasn't seen opens first.<br>• **New career (F4):** current official state names; the union-territory line is always in view.<br>• **Wording (F5, F7, F10, F12):** "Couldn't save" outside the Desk; the crisis ending names both days; the won result says to keep the game installed; Erase opens Language at once.<br>• **Rules made exact:** 11, 15 and 20 (what happens on the line, the order of follow-ups, a last resort); 14 (a new screen ignores touches for 350 ms); 32 (effect sizes are hidden only before choosing).<br>• **Rules widened:** 35 (both ending screens say "A fictional game"); 40 (no real town, river, dam or office).<br>• **Data table:** D1 notes that Google may hold an old backup; D4 keeps threats until the police complaint is closed.<br>• **Credits (F13):** Material Symbols and the three fonts.<br>• **New open questions:** 12 to 15 |
 | 1.4 | 2026-12-23 | **The developer's yes to all six edge-case decisions** (§10 #11–#16).<br>• **Won careers:** the latest win is kept aside while a new career is played (rules 1, 6, 26; F3, F4, F10, F11; D1).<br>• **The draw:** skips a file with no way out (rule 15).<br>• **Recurring files:** at least N + 1, starting with N = 7 and 8 files (rule 16, F14, §7.10).<br>• **Names:** first names only (rule 39, F4).<br>• **Hindi:** "Your Party" is just पार्टी, once the Hindi reviewer agrees (§9).<br>• **Launch:** the closed test runs during the early-2027 state elections, the public launch after the last result (C14) |
 | 1.5 | 2026-12-23 | **From MONETISATION.md: the money model.**<br>• **F18 added:** scenario packs and the Store, for v1.1.<br>• **The first pack:** Budget Crisis at ₹49 instead of ₹99, as its own 24-day scenario beside the career.<br>• **When packs are mentioned** (rule 50): never before the first career has ended, never on a crisis ending.<br>• **From v1:** the save remembers that a career has ended (rule 31, D1).<br>• **Refunds:** our own terms after Google's (C15, C16, D4).<br>• **New open questions:** 17 and 18; #9 now has a recommendation |
+| 1.6 | 2026-12-30 | **The developer's yes to the three money recommendations** (§10 #9, #17, #18): a pack is its own scenario, the first costs ₹49, and we refund within 14 days for any reason. No rule changed, because F18 was already written that way. The code's layout is now in LLD.md |

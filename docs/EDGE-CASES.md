@@ -1,6 +1,6 @@
 # Desh Chalao: Edge cases
 
-**Version 1.2 · 2026-12-23.** Everything that can go wrong with this app, ranked, each with a way to prove it's handled. Built from [PRD.md](PRD.md), [TRD.md](TRD.md), [APP-FLOW.md](APP-FLOW.md), [RESEARCH.md](RESEARCH.md) and [DESIGN.md](DESIGN.md).
+**Version 1.3 · 2026-12-30.** Version 1.3 corrects three fixes that the low-level design tested ([LLD.md](LLD.md)): SAVE-5, SAVE-7 and ABUSE-6. Everything that can go wrong with this app, ranked, each with a way to prove it's handled. Built from [PRD.md](PRD.md), [TRD.md](TRD.md), [APP-FLOW.md](APP-FLOW.md), [RESEARCH.md](RESEARCH.md) and [DESIGN.md](DESIGN.md).
 - **Building a slice?** Find your slice number in the [ranking](#the-ranking), build what each item asks for, and run its **Prove it** before calling the slice done.
 - **If this file and the PRD disagree,** the PRD wins.
 - **Nothing here has been run on a phone.** No screens exist yet. These come from the docs, the installed library code, Google's pages and small simulations. An item says so where it rests on memory or on reading code alone.
@@ -818,7 +818,7 @@ v1 takes no money, so nearly all of this waits for the first pack (PRD F18). Onl
 
 - **Trigger:** The player is on Day 7 of the pack's scenario on the Desk when the refund goes through.
 - **If unhandled:** The pack stays free for good. Or the refund damages the free career, and a player who did nothing wrong loses it.
-- **Should:** At the next launch or resume the pack locks: "This pack is no longer owned", with Buy. Its save is kept, so buying again goes on from Day 7. The career is untouched, because a pack is its own scenario (PRD F18; it needs the yes in §10 #9).
+- **Should:** At the next launch or resume the pack locks: "This pack is no longer owned", with Buy. Its save is kept, so buying again goes on from Day 7. The career is untouched, because a pack is its own scenario (PRD F18).
 - **Fix:** Client: the ownership check, and a separate save for each pack (TRD D-29).
 - **Prove it:** Test: a pack save without ownership → Scenario packs, and `career.json` is the same, byte for byte. By hand: refund a tester's order in Play Console, then reopen the app.
 
@@ -933,8 +933,8 @@ The app has no chat, uploads, typing or accounts, so nobody can harass or spam a
 - **Trigger:** A file on the Desk says "The dam above Rampur has cracked". India has several Rampurs. Someone crops the card and forwards it on WhatsApp.
 - **If unhandled:** It's a false alarm about a real place, with nothing on it to say it's a game. A file about a corrupt officer points at a real one the same way.
 - **Should:** Files never name a real town, village, river, dam or office. "Ward 14" and "the east canal" are enough.
-- **Fix:** You: a writing rule (PRD rule 40). Build check: the validator looks for the names of India's districts in every file, in both languages.
-- **Prove it:** Test: "Rampur" and "रामपुर" in a file must fail. By hand: crop five file cards and ask someone where each one happened. Pass: nobody can say.
+- **Fix:** You: a writing rule (PRD rule 40). Build check: the validator looks for the names of India's districts in every file, in both languages, as **whole words**. Some districts are also ordinary words: गया ("went", and Gaya), मंडी, कोटा, धार. Those go on a short list that asks the reviewer instead of failing the build (TRD D-39).
+- **Prove it:** Test: "Rampur" and "रामपुर" in a file must fail. "आपको फिर से चुना गया" and "program pursued" must pass. By hand: crop five file cards and ask someone where each one happened. Pass: nobody can say.
 
 ### ABUSE-7: Threats arrive in the inbox that has your name on it
 
@@ -997,7 +997,7 @@ An offline game's save is its server, its database and its backup, all on one ch
 - **Trigger:** The new save lands, but the last step reports an error. The player sees Couldn't save on the Desk.
 - **If unhandled:** The screen shows yesterday's file while the disk holds today's. The player picks a different option, and after a restart the first one counts.
 - **Should:** After any failure, the app looks at what's really on the disk and shows that.
-- **Fix:** Client: on an error, `write()` loads again and compares `decisionSeq`.
+- **Fix:** Client: on an error, `write()` reads the file back and compares it with what it meant to write.
 - **Prove it:** Test: a fake disk that fails right after the swap → the Desk moves on as if it had worked.
 
 ### SAVE-6: The erased career comes back
@@ -1017,8 +1017,8 @@ An offline game's save is its server, its database and its backup, all on one ch
 - **Trigger:** The app is closed in the middle of "End it and start" or Erase.
 - **If unhandled:** The old career's backup sits beside the new career. Weeks later, Restore brings back the wrong one.
 - **Should:** Either the old career or the new one, never a mix.
-- **Fix:** Client: a backup counts only if its `rng.seed` matches the main save's. The seed identifies a career without storing anything personal. Erase removes the career first and the settings last.
-- **Prove it:** Test: the fake disk from SAVE-1, stopping after each step of `startNew` and `eraseAll`.
+- **Fix:** Client: a new career's first save removes the old backup and makes none of its own. Erase writes a marker first, and the next launch finishes an erase that was cut off. (Version 1.2 compared `rng.seed` instead. That can't work when the main save is damaged, because its seed can't be read. TRD D-33, D-34.)
+- **Prove it:** Test: the fake disk from SAVE-1, stopping after each step of a new career and of Erase. Then damage the new career's save: the old career must not be offered.
 
 ### SAVE-8: The same crash at every launch
 

@@ -1,6 +1,6 @@
 # Desh Chalao: Technical Requirements (TRD)
 
-**Version 1.3 · 2026-12-23.** This document says how to build what [PRD.md](PRD.md) describes. Version 1.3 adds the won career kept aside, the draw's two new rules, and what the money model needs (D-26 to D-29; [MONETISATION.md](MONETISATION.md)). Version 1.2 added the approved design and what the edge cases taught us (D-19 to D-25; [DESIGN.md](DESIGN.md), [EDGE-CASES.md](EDGE-CASES.md)). Version 1.1 records what the first setup on the developer's PC proved (decision log D-13 to D-17). The commands that worked are in [CLAUDE.md](../CLAUDE.md).
+**Version 1.4 · 2026-12-30.** This document says how to build what [PRD.md](PRD.md) describes. The folders, layers, interfaces and tests are in [LLD.md](LLD.md). Version 1.4 records what designing those changed here (D-30 to D-40). Version 1.3 added the won career kept aside, the draw's two new rules, and what the money model needs (D-26 to D-29; [MONETISATION.md](MONETISATION.md)). Version 1.2 added the approved design and what the edge cases taught us (D-19 to D-25; [DESIGN.md](DESIGN.md), [EDGE-CASES.md](EDGE-CASES.md)). Version 1.1 records what the first setup on the developer's PC proved (decision log D-13 to D-17). The commands that worked are in [CLAUDE.md](../CLAUDE.md).
 - **If they disagree, the PRD wins** on what the app does, and this file wins on how it's built.
 - **Traceability:** every choice cites the PRD requirement it serves: F# (feature), C# (compliance), "rule #" (PRD §7) or K# (accepted risk).
 - **Labels:**
@@ -46,7 +46,7 @@ Every later choice cites these. The user and money figures come from the Busines
 |---|---|---|
 | **To any server we run** | **0 a day, at every scale** | There is no server (C3, F17) |
 | Decisions a day, all phones together | ~1,500 likely; ~18,000 best | DAU × 15 decisions (1.5 sittings × up to 10 files; estimate) |
-| Save writes | 1 per decision | Each one is about 3 KB on the player's own phone |
+| Save writes | 2 per decision: the decision, then a small "seen" mark that nobody waits for (D-36) | Each one is about 3 KB on the player's own phone |
 | Busiest moment, on one phone | ≤ 1 write a second | The options lock while the meters move for about 0.5 s (F5). A reading player manages about 0.1 a second (one file per 10–20 s, PRD §3) |
 | Calls to Google Play Billing (v1.1) | ~200 a day likely | 100 DAU × about 2 ownership checks a day (launch plus resume). They go through the Play Store app on the phone; Google carries the load |
 | Visits to the privacy page (GitHub Pages) | A few a day | Under 1 a minute even in an election-result week |
@@ -57,7 +57,7 @@ Every later choice cites these. The user and money figures come from the Busines
 |---|---|---|
 | One career save (at most two on a phone: the current career and one win kept aside) | ~3 KB; budget 8 KB | Envelope 50 B + meters, fund, day and counter 150 B + flags (≤40 × 16 B) 640 B + recent files (N ≈ 10 × 25 B) 250 B + one-offs seen (≤48 × 12 B) 580 B + chain queue 300 B + explainers seen 120 B + rules snapshot (rule 7) 500 B |
 | On one phone in all | ≤ 17 KB | Save + backup + settings (0.3 KB) |
-| Written per heavy player per year | ~16 MB | 15 a day × 365 × 3 KB. Negligible wear on the phone's storage |
+| Written per heavy player per year | ~33 MB | 15 a day × 2 writes × 365 × 3 KB. Negligible wear on the phone's storage |
 | Player data on our side after a year | **0 rows, 0 bytes** | The PRD data table (D1 to D7): nothing comes to us except emails people choose to send |
 | Support email | ~50 messages, ~250 KB | Estimate. Deleted 90 days after resolution (C6) |
 | v1 content bundle | ~240 KB of JSON | 40 files × (1.1K characters in English + 1.1K in Hindi at 3 bytes a character) ≈ 180 KB, + explainers 24 KB, + strings and endings 30 KB |
@@ -364,12 +364,12 @@ Types are TypeScript.
 
 | Entity | Fields (type) | May be empty |
 |---|---|---|
-| `ContentBundle` | `contentVersion: int` · `files: FileDef[]` · `explainers: Explainer[]` · `endings: Ending[]` · `names: NameDef[]` · `states: StateDef[]` · `rules: RuleConfig` · `withdrawn: string[]` · `strings: Record<string, {en, hi}>` | `withdrawn` can be `[]` |
-| `FileDef` | `id: string` (`MLA-0001`, permanent, never reused) · `level: "MLA"` · `kind: "one_off" \| "recurring" \| "chain_step" \| "reward"` · `bringer: string` · `regionTags: RegionTag[]` · `requiresFlags: string[]` · `blockedByFlags: string[]` · `text: {en, hi}` · `options: OptionDef[]` (2–3) · `explainerId: string \| null` · `packId: string \| null` (v1.1) | `regionTags = []` means every state. `explainerId` and `packId` may be null |
+| `ContentBundle` | `contentVersion: int` · `files: FileDef[]` · `explainers: Explainer[]` · `endings: Ending[]` · `names: NameDef[]` · `states: StateDef[]` · `rules: RuleConfig` · `withdrawn: string[]` · `languages: Lang[]`. The app's own words are a separate generated file (D-35) | `withdrawn` can be `[]` |
+| `FileDef` | `id: string` (`MLA-0001`, permanent, never reused) · `level: "MLA"` · `kind: "one_off" \| "recurring" \| "chain_step"` · `reward: boolean` (rule 9's exception, D-35) · `bringer: string` · `regionTags: RegionTag[]` · `requiresFlags: string[]` · `blockedByFlags: string[]` · `text: {en, hi}` · `options: OptionDef[]` (2–3) · `explainerId: string \| null` · `packId: string \| null` (v1.1) | `regionTags = []` means every state. `explainerId` and `packId` may be null |
 | `OptionDef` | `id: "a" \| "b" \| "c"` · `text: {en, hi}` · `consequence: {en, hi}` · `effects: {meters: Partial<Record<MeterId, int>>, fund: int}` (meters −100…100; fund in rupees, negative means spending) · `setsFlags: string[]` · `unlocks: {fileId, afterDays: int ≥ 1}[]` | Flags and unlocks may be `[]`. `effects` must not be empty (rule 9) |
 | `Explainer` | `id` · `title: {en, hi}` · `body: {en, hi}` · `source: {publisher, title, url}` · `checkedOn: "YYYY-MM-DD"` | None (rule 42) |
 | `Ending` | `id` · `cause: {meter: MeterId, edge: 0 \| 100} \| "defeat"` · `title: {en, hi}` · `body: {en, hi}` | — |
-| `NameDef` | `id` · `en` · `hi` (first names only, rule 39) · `order: int` · `searchedOn: date` · `reviewer: string` (a code, as in PRD D7) · `grammaticalGender: "m" \| "f" \| null` | Gender stays `null` until PRD open question 4 is decided. The build fails without `searchedOn` or `reviewer` |
+| `NameDef` | `id` · `en` · `hi` (first names only, rule 39) · `order: int` · `grammaticalGender: "m" \| "f" \| null`. The date searched and the reviewer's code (PRD D7) stay in the sheet and don't ship (D-35) | Gender stays `null` until PRD open question 4 is decided. The build fails if the sheet has no search date or reviewer |
 | `StateDef` | `code: string` (ISO 3166-2:IN, e.g. `IN-TN`) · `name: {en, hi}` · `sortKey: {en: int, hi: int}` · `regionTags: RegionTag[]` | `regionTags` may be `[]` |
 | `RuleConfig` | `termDays: 48` · `repeatWindowDays: int` (N) · `warningZone: int` (W) · `start: {meters, fund}` · `electionRule: ElectionRule` · `endingByEdge: Record<string, endingId>` · `emptyFundEndsCareer: boolean` (provisional `false`, rule 24) · `edgeTieOrder: MeterId[]` (rule 23) | All required at build. The open values (PRD §10) are filled before the closed test, and the validator refuses placeholders |
 
@@ -404,13 +404,13 @@ Types are TypeScript.
 
 | Event | What happens |
 |---|---|
-| Erase all progress (rule 26) | Delete `career.json`, `won.json`, their backups, any `.tmp`, then `settings.json` last. Leave a tiny marker file, so Android's next backup replaces the old copy (D-21). Clear memory and the whole screen history. Show the first-run Language screen. Purchases are untouched, because Google holds them and Restore brings them back |
-| New career (rule 1) | **If the current career is won, copy it to `won.json` first** and check the copy (D-26). Then **delete the backup,** so the old career can't come back from it. Then write the new `career.json`. A backup counts only if its `rng.seed` matches the career's (D-21) |
+| Erase all progress (rule 26) | **Write a tiny marker file first** (D-34). Then delete `career.json`, `won.json`, their backups, any `.tmp`, and `settings.json` last. The marker stays, so Android's next backup replaces the old copy (D-21), and a launch that finds it unfinished erases again. Clear memory and the whole screen history. Show the first-run Language screen. Purchases are untouched, because Google holds them and Restore brings them back |
+| New career (rule 1) | **If the current career is won, copy it to `won.json` first** and check the copy (D-26). Then write the new `career.json` with a save that **removes the old backup and makes none,** so the old career can't come back from it (D-33) |
 | Career ends (crisis or defeat) | The save stays with its ended `status`. Home offers New career, plus the win kept aside, if there is one. It's deleted when a new career starts |
 | A withdrawn file (rule 17) | Its ID stays in `ContentBundle.withdrawn` for good. References in `recent`, `seenOneOffs` and `chainQueue` become inert. If `currentFileId` is withdrawn, a new file is drawn for the same day when the save loads, with the dialog, and the save is written |
 | An explainer or name removed in an update | Not allowed: they're withdrawn, never deleted. The validator refuses a missing referenced ID |
 | Uninstall | Android deletes the private files. If the player's backup is on, a reinstall may restore the save, which then goes through the version check |
-| Refund or revocation (v1.1) | Google removes ownership. The pack locks at the next launch or resume. The pack's own save is left untouched, and its card shows "This pack is no longer owned". The career is never involved (D-29, once PRD §10 #9 is confirmed) |
+| Refund or revocation (v1.1) | Google removes ownership. The pack locks at the next launch or resume. The pack's own save is left untouched, and its card shows "This pack is no longer owned". The career is never involved (D-29, D-30) |
 | Support email | Deleted 90 days after resolution, by the monthly routine |
 
 ### The operations the app actually runs
@@ -421,7 +421,7 @@ Types are TypeScript.
 | Load settings and save | Once, at start | Two small files (≤ 8 KB) and a checksum |
 | Draw today's file (rule 15) | Inside each decision | A filter over ≤ 100 files (v1), ≤ 1,000 later. The "no way out" check tries each option's effects, at most 3 per file (D-27). IDs are sorted first, then the seeded random pick, so it's repeatable |
 | Apply a decision | Each tap | A pure function over one small object |
-| Write the save | Each decision | One ~3 KB file write plus a swap |
+| Write the save | Each decision, and once more when its follow-up screens are done | One ~3 KB file write plus a swap |
 | Desk view, goal panel, warnings | Each render | Derived values, never stored |
 | Ownership check (v1.1) | Launch and resume | A local call to the Play Store app |
 
@@ -441,7 +441,7 @@ Types are TypeScript.
 
 ## 5. The interfaces: there is no API of ours
 
-The app calls no web service. The contracts that matter are internal, plus Google's billing interface and two Android intents. Every shape is explicit.
+The app calls no web service. The contracts that matter are internal, plus Google's billing interface and two Android intents. **The exact types and signatures are in [LLD.md §3](LLD.md#3-the-interfaces),** which wins where the tables below are older.
 
 **Engine** (pure TypeScript, no React Native imports, so it runs in Node too):
 
@@ -466,7 +466,7 @@ The app calls no web service. The contracts that matter are internal, plus Googl
 |---|---|
 | `load(slot)`, where `slot` is `"career"` or `"won"` | `{kind: "none"}` or `{kind: "ok", save}` or `{kind: "corrupt", backup: CareerSave \| null}` or `{kind: "newer"}` |
 | `write(save)` | `"ok"` or `"failed"` (an atomic swap) |
-| `startNew(save)` | Copies a won career to the `won` slot and checks it, then deletes the backup, then writes. If the copy fails, it returns `"failed"` and changes nothing |
+| `startNew(save)` | Copies a won career to the `won` slot and checks it, then writes the new career without a backup (D-33). If the copy fails, it returns `"failed"` and changes nothing |
 | `eraseAll()` | Deletes every file (§4) |
 
 **Billing module (v1.1),** wrapping Play Billing Library 9.x:
@@ -481,7 +481,7 @@ The app calls no web service. The contracts that matter are internal, plus Googl
 - **Report a wrong fact:** `mailto:<game email>`, subject `Wrong fact: MLA-0012`, body exactly `File: MLA-0012`, `Language: hi`, `Version: 1.0.3 (7)` (rule 34).
 - **Links:** a browser view of `https://rameshkumark24.github.io/Desh-Chalao/privacy`, `/terms`, `/grievance`, and each explainer's source URL.
 
-**Content pipeline to app:** `ContentBundleV1`, a zod schema that the pipeline writes and the app checks on load.
+**Content pipeline to app:** `ContentBundle`. The pipeline checks it with zod at build time. The app ships the result and doesn't check it again (D-35).
 
 ---
 
@@ -578,7 +578,7 @@ Product health (installs, retained installers, reviews) is PRD §12's job.
 - **Native and Java crashes:** Android vitals, from phones whose owners share diagnostics.
 - **JavaScript errors:**
   - An error boundary shows "Something went wrong. Your career is saved." It offers **Restart** and **Email the error**.
-  - The error email is voluntary (D4). It carries an error code, the app version and the JavaScript stack, with no player data.
+  - The error email is voluntary (D4). It carries the error's message, the app version and the JavaScript stack, with no player data.
   - Release JavaScript stacks are Hermes byte offsets. **Every release's source map is kept as a GitHub release file**, so stacks from Android vitals or an email can be decoded with Metro's symbolicate tool (from memory).
 
 **What alerts you:**
@@ -662,6 +662,17 @@ New decisions are added at the bottom. Old entries are never edited, only supers
 | D-27 | 2026-12-23 | **The engine owns the "no way out" rule, and the validator owns the count.** The draw skips a file whose pickable options all end the career that day (rule 15). The validator fails the build with fewer than N + 1 recurring files that fit every state and need no flag (rule 16), and for a name with no searched-on date (rule 39) | Tune the content by hand; check in the simulator only | A simulator finds most cases, and these two must hold in every career. The simulator still counts both, and must report 0 | Drawing a file without looking at the meters |
 | D-28 | 2026-12-23 | **`Settings` holds `careerEnded` from v1's first release.** It turns true when any career ends or is won, and only Erase resets it | Add it in v1.1; work it out from the career save | PRD F18 shows packs only after a first career has ended. New career deletes an ended save, so v1.1 couldn't tell who had finished one. A field added later can't fill in the past | — |
 | D-29 | 2026-12-23 | **Proposed, until PRD §10 #9 is confirmed: a scenario pack is its own small career.** It has its own `RuleConfig` (24 days), content list and save (`pack_<id>.json`, the career's format with a pack ID), run by the same engine and screens. The billing module asks Google only for one-time products | Extra files mixed into the career; a separate mini-game | The engine is reused as it is, a refund can't touch a career, and the ladder never depends on a purchase (rule 51) | Using bought files inside the career |
+| D-30 | 2026-12-30 | **D-29 is approved:** a scenario pack is its own small career. The first costs ₹49, and refunds are for any reason within 14 days | As in D-29 | The developer's yes ("proceed with best recommendations"; PRD §10 #9, #17, #18) | As in D-29 |
+| D-31 | 2026-12-30 | **Code is split by feature, in three layers:** screens → sessions → rules. The rules import nothing. Lint fails the build on a wrong import ([LLD.md](LLD.md) §1, §2) | Folders by file type; four layers with use-case classes and repositories; a rule written down but not checked | One rule lives in one place, and the simulator runs the same code as the phone. Tested: lint refused ten files broken on purpose | Shortcuts between features; `@/` import paths |
+| D-32 | 2026-12-30 | **The steps of a save are TypeScript, over four Kotlin operations:** read, write (forced to disk and read back), rename, remove. This narrows D-20, whose steps stay the same | The whole swap in Kotlin | A fake disk can stop after every step in a normal test (SAVE-1). Kotlin keeps only what needs Android | — |
+| D-33 | 2026-12-30 | **A new career's first save makes no backup,** and removes the old one before it moves in. A win kept aside is written twice, so its backup is the same win. **Replaces** D-21's check that the backup's `rng.seed` matches | Delete the backup, then save normally (§4 until now); compare seeds | Tested: a normal save makes the old career the new one's backup. If the new save is damaged, its seed can't be read, so the check can't help (SAVE-7) | A new career has no backup until its first decision |
+| D-34 | 2026-12-30 | **Erase writes its marker first.** A launch that finds it unfinished erases again before anything else | Delete in a careful order only | Tested: a cut in the middle left the win without the career (SAVE-7) | — |
+| D-35 | 2026-12-30 | **The content bundle holds only what the game reads.** `reward` is a yes/no field, not a kind of file. Search dates and reviewer codes stay in the sheets. The app's own words are a separate generated file. Views return both languages, and the text component picks one. zod runs only at build time | One bundle with everything, checked again at start | Whether a file may repeat and whether an option may be free are separate questions (rules 9, 16). Language can switch at once (TEXT-4). The signed app can't change its own content | Finding a broken bundle at start. The build must find it |
+| D-36 | 2026-12-30 | **A second small save marks a decision's follow-up screens as seen** (`seenSeq`). The player never waits for it. Saves queue one at a time | Save it with the next decision | Otherwise a relaunch would show an explainer or an ending again, or skip it (LIFE-1, LIFE-2) | — |
+| D-37 | 2026-12-30 | **One set of rule files for the app, Jest and Node.** Imports are relative and end in `.ts`. Node 24 runs them with no extra tool | `tsx`; compiling the engine first | Tested: the same files ran in all three | Path aliases; TypeScript that needs compiling, such as `enum` |
+| D-38 | 2026-12-30 | **CI on every push:** typecheck, lint, tests, content check, short simulation and a bundle export. The Android manifest build runs only when something that can change it has changed, and for releases. New development-only packages, each installed when its slice needs it and after the developer's yes: csv-parse, zod, @types/node, @testing-library/react-native, test-renderer | A full Android build on every push | The export proves the app's JavaScript builds, in 1 min 39 s on this PC. Only four paths can change the manifest | Catching a Kotlin mistake on a push that changes nothing native |
+| D-39 | 2026-12-30 | **Place names are matched as whole words,** with a list of districts that are also ordinary words. Restricted names keep the stricter match without spaces and hyphens (INPUT-3). All words are joined into one search pattern | One rule for every list | Tested: the strict match refused "आपको फिर से चुना गया" because of Gaya, and "program pursued" because of Rampur. One pattern took 0.4 s where word by word took 7.2 s | A district spelt with a space inside it can slip past. The reviewer reads every file anyway |
+| D-40 | 2026-12-30 | **Expected failures are returned answers. Bugs are thrown,** and one handler shows "Something went wrong". Every screen action runs through it, because React Native 0.88 drops an unhandled promise failure silently in release builds | Exceptions for both; a crash SDK (D-10) | Every failure the player can meet has its own words, and no bug disappears | Bugs we catch never reach Android vitals. The voluntary email is the only trace (K7) |
 
 **M0 must prove these on a real phone before anything is built on top:**
 1. Hindi test strings render correctly with native text (F1).
