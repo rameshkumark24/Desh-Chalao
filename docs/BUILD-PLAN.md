@@ -2092,7 +2092,7 @@ None yet. Each entry says: the date, what is wrong, who it affects, why we live 
 
 ## COVERAGE CHECK
 
-Every promise in the other documents, and the phase that keeps it. A script compared these tables with the documents and with the phases above on 2026-12-31.
+Every promise in the other documents, and the phase that keeps it. On 2026-12-31 a script compared the features, rules, edge cases and unknowns with the documents and with the phases above. I checked the other tables by reading.
 
 ### Features (PRD §4)
 
@@ -2185,7 +2185,7 @@ Each rule and the phase that tests it first. LLD §2 says where each one lives.
 | §2 Colour, §3 Type, §4 Space and touch | 12, checked everywhere in 42 |
 | §5 The Desk, and whether it fits | 13, finished in 26 |
 | §5 Text limits | 15 |
-| §6 Components and their states | 13 (option, main button), 16 (list row), 17 (dialog, quiet button), 18 (meter in its warning zone), 26 (every Desk state), 31 (switch) |
+| §6 Components and their states | 13 (option, main button), 16 (list row), 17 (dialog, quiet button), 18 (meter in its warning zone), 19 (ladder), 26 (every Desk state), 31 (switch) |
 | §7 The other screens | Each in its own phase, above |
 | §8 Icons | 13 |
 | §8 Motion | 26 |
