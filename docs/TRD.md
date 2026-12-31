@@ -1,13 +1,13 @@
 # Desh Chalao: Technical Requirements (TRD)
 
-**Version 1.4 · 2026-12-30.** This document says how to build what [PRD.md](PRD.md) describes. The folders, layers, interfaces and tests are in [LLD.md](LLD.md). Version 1.4 records what designing those changed here (D-30 to D-40). Version 1.3 added the won career kept aside, the draw's two new rules, and what the money model needs (D-26 to D-29; [MONETISATION.md](MONETISATION.md)). Version 1.2 added the approved design and what the edge cases taught us (D-19 to D-25; [DESIGN.md](DESIGN.md), [EDGE-CASES.md](EDGE-CASES.md)). Version 1.1 records what the first setup on the developer's PC proved (decision log D-13 to D-17). The commands that worked are in [CLAUDE.md](../CLAUDE.md).
+**Version 1.5 · 2026-12-31.** This document says how to build what [PRD.md](PRD.md) describes. The folders, layers, interfaces and tests are in [LLD.md](LLD.md), and the order of work is in [BUILD-PLAN.md](BUILD-PLAN.md). Version 1.5 records the developer's three answers and what planning the phases changed (D-41 to D-44). Version 1.4 records what designing those changed here (D-30 to D-40). Version 1.3 added the won career kept aside, the draw's two new rules, and what the money model needs (D-26 to D-29; [MONETISATION.md](MONETISATION.md)). Version 1.2 added the approved design and what the edge cases taught us (D-19 to D-25; [DESIGN.md](DESIGN.md), [EDGE-CASES.md](EDGE-CASES.md)). Version 1.1 records what the first setup on the developer's PC proved (decision log D-13 to D-17). The commands that worked are in [CLAUDE.md](../CLAUDE.md).
 - **If they disagree, the PRD wins** on what the app does, and this file wins on how it's built.
 - **Traceability:** every choice cites the PRD requirement it serves: F# (feature), C# (compliance), "rule #" (PRD §7) or K# (accepted risk).
 - **Labels:**
   - **SEEN** means I read it on the linked page on 2026-12-09 (link keys are at the end).
   - **From memory** means not re-checked today.
   - **Estimate** means my own arithmetic or judgement.
-  - **M0** marks a check that the first build slice must prove on a real phone before anything else is built on top.
+  - **M0** marks a check that must be proven before anything is built on it. BUILD-PLAN.md says which phase proves each one (D-42).
 
 ---
 
@@ -99,7 +99,7 @@ Every later choice cites these. The user and money figures come from the Busines
 | Release build | `npx expo prebuild`, then Gradle `bundleRelease` on Windows, signed with the upload key kept on your PC | `eas build --local` does **not** support Windows ([EAS-local] · SEEN). The normal Gradle build does |
 | Fallback release build | EAS Build in the cloud: 15 free Android builds a month, low-priority queue ([EAS-pricing] · SEEN) | Only if the local build breaks. It sends the project and the signing key to Expo's build servers |
 | Test, fast | Jest on Node: engine, saves, migrations, validator, simulator | Runs in seconds, and on every push in GitHub Actions |
-| Test on phones | The `LowEnd_A9` emulator (Android 9, 2 GB RAM, 720×1280; used for the first run and screenshot); your phone; a friend's 2–3 GB phone; Play Console's free pre-launch report on real devices | The PRD requires a 2–3 GB phone (C13). The Android 16 emulator on this PC (`Medium_Phone_API_36.1`) is 95% full and can't install the app, so the **Android 15/16 checks (C13) are NOT VERIFIED** until space is freed there or a fresh Android 16 emulator is made (D-15) |
+| Test on phones | The `LowEnd_A9` emulator (Android 9, 2 GB RAM, 720×1280; used for the first run and screenshot), then three emulators of our own for Android 7, 9 and 16 (D-43); your phone; a friend's 2–3 GB phone; Play Console's free pre-launch report on real devices | The PRD requires a 2–3 GB phone (C13). The **Android 15/16 checks (C13) are NOT VERIFIED** until our Android 16 emulator exists. The image for it is already on this PC (D-43) |
 
 **The Android build toolchain React Native 0.88 asks for** (SEEN in its version catalogue and the generated project, 2026-12-09; installed and working on this PC):
 
@@ -368,10 +368,10 @@ Types are TypeScript.
 | `FileDef` | `id: string` (`MLA-0001`, permanent, never reused) · `level: "MLA"` · `kind: "one_off" \| "recurring" \| "chain_step"` · `reward: boolean` (rule 9's exception, D-35) · `bringer: string` · `regionTags: RegionTag[]` · `requiresFlags: string[]` · `blockedByFlags: string[]` · `text: {en, hi}` · `options: OptionDef[]` (2–3) · `explainerId: string \| null` · `packId: string \| null` (v1.1) | `regionTags = []` means every state. `explainerId` and `packId` may be null |
 | `OptionDef` | `id: "a" \| "b" \| "c"` · `text: {en, hi}` · `consequence: {en, hi}` · `effects: {meters: Partial<Record<MeterId, int>>, fund: int}` (meters −100…100; fund in rupees, negative means spending) · `setsFlags: string[]` · `unlocks: {fileId, afterDays: int ≥ 1}[]` | Flags and unlocks may be `[]`. `effects` must not be empty (rule 9) |
 | `Explainer` | `id` · `title: {en, hi}` · `body: {en, hi}` · `source: {publisher, title, url}` · `checkedOn: "YYYY-MM-DD"` | None (rule 42) |
-| `Ending` | `id` · `cause: {meter: MeterId, edge: 0 \| 100} \| "defeat"` · `title: {en, hi}` · `body: {en, hi}` | — |
-| `NameDef` | `id` · `en` · `hi` (first names only, rule 39) · `order: int` · `grammaticalGender: "m" \| "f" \| null`. The date searched and the reviewer's code (PRD D7) stay in the sheet and don't ship (D-35) | Gender stays `null` until PRD open question 4 is decided. The build fails if the sheet has no search date or reviewer |
+| `Ending` | `id` · `cause: {meter: MeterId} \| "defeat"` · `title: {en, hi}` · `body: {en, hi}` | A meter's cause is always 0 (rule 22, D-41) |
+| `NameDef` | `id` · `en` · `hi` (first names only, rule 39) · `order: int`. No gender is stored, because no line depends on it (rule 38, D-41). The date searched and the reviewer's code (PRD D7) stay in the sheet and don't ship (D-35) | The build fails if the sheet has no search date or reviewer |
 | `StateDef` | `code: string` (ISO 3166-2:IN, e.g. `IN-TN`) · `name: {en, hi}` · `sortKey: {en: int, hi: int}` · `regionTags: RegionTag[]` | `regionTags` may be `[]` |
-| `RuleConfig` | `termDays: 48` · `repeatWindowDays: int` (N) · `warningZone: int` (W) · `start: {meters, fund}` · `electionRule: ElectionRule` · `endingByEdge: Record<string, endingId>` · `emptyFundEndsCareer: boolean` (provisional `false`, rule 24) · `edgeTieOrder: MeterId[]` (rule 23) | All required at build. The open values (PRD §10) are filled before the closed test, and the validator refuses placeholders |
+| `RuleConfig` | `termDays: 48` · `repeatWindowDays: int` (N) · `warningZone: int` (W) · `start: {meters, fund}` · `electionRule: ElectionRule` (Day 48's numbers only, rule 7) · `endingByMeter: Record<MeterId, endingId>` · `emptyFundEndsCareer: boolean` (provisional `false`, rule 24) · `edgeTieOrder: MeterId[]` (rule 23) | All required at build. The open values (PRD §10) are filled before the closed test, and the validator refuses placeholders |
 
 **Open product questions become data, not code.** The election rule, the endings map, whether an empty fund ends a career, N and W all live in `RuleConfig`. Answering PRD §10 changes a content file, not the engine.
 
@@ -449,13 +449,13 @@ The app calls no web service. The contracts that matter are internal, plus Googl
 |---|---|---|
 | `newCareer` | `{stateCode, nameId, seed}`, content | `CareerSave` (day 1, file drawn, rules snapshotted) |
 | `decide` | `save`, `{seq: int, optionId: "a" \| "b" \| "c"}`, content | `{ok: true, save, events: Event[]}` or `{ok: false, reason: "stale_seq" \| "option_unavailable" \| "career_over"}` |
-| `deskView` | `save`, content, `lang` | `{file: {bringer, text}, options: [{id, text, arrows: [{target, dir: "up" \| "down"}], available, why}], meters: [{id, value, warning: "low" \| "high" \| null}], fund, ladder: {level, day, termDays}}` |
+| `deskView` | `save`, content, `lang` | `{file: {bringer, text}, options: [{id, text, arrows: [{target, dir: "up" \| "down"}], available, why}], meters: [{id, value, warning: boolean}], fund, ladder: {level, day, termDays}}` |
 | `goalStatus` | `save` | `{rule: ElectionRule, standing: {metric, value, needed}[]}` |
 | `migrate` | unknown JSON | `{ok: true, save}` or `{ok: false, reason: "newer" \| "corrupt" \| "unknown"}` |
 
 `Event` is one of:
 - `{type: "meter", id, from, to}`
-- `{type: "warning", id, edge}`
+- `{type: "warning", id}`
 - `{type: "explainer", id}`
 - `{type: "ending", endingId}`
 - `{type: "election", won, numbers}`
@@ -673,8 +673,12 @@ New decisions are added at the bottom. Old entries are never edited, only supers
 | D-38 | 2026-12-30 | **CI on every push:** typecheck, lint, tests, content check, short simulation and a bundle export. The Android manifest build runs only when something that can change it has changed, and for releases. New development-only packages, each installed when its slice needs it and after the developer's yes: csv-parse, zod, @types/node, @testing-library/react-native, test-renderer | A full Android build on every push | The export proves the app's JavaScript builds, in 1 min 39 s on this PC. Only four paths can change the manifest | Catching a Kotlin mistake on a push that changes nothing native |
 | D-39 | 2026-12-30 | **Place names are matched as whole words,** with a list of districts that are also ordinary words. Restricted names keep the stricter match without spaces and hyphens (INPUT-3). All words are joined into one search pattern | One rule for every list | Tested: the strict match refused "आपको फिर से चुना गया" because of Gaya, and "program pursued" because of Rampur. One pattern took 0.4 s where word by word took 7.2 s | A district spelt with a space inside it can slip past. The reviewer reads every file anyway |
 | D-40 | 2026-12-30 | **Expected failures are returned answers. Bugs are thrown,** and one handler shows "Something went wrong". Every screen action runs through it, because React Native 0.88 drops an unhandled promise failure silently in release builds | Exceptions for both; a crash SDK (D-10) | Every failure the player can meet has its own words, and no bug disappears | Bugs we catch never reach Android vitals. The voluntary email is the only trace (K7) |
+| D-41 | 2026-12-31 | **The three answers in the data** (PRD §10 #1, #2, #4). The election judges the numbers after Day 48's decision, so the save needs no new field. Only a meter at 0 warns, holds back and ends a career: `endingByMeter` replaces `endingByEdge`, and a warning is yes or no. `NameDef` loses `grammaticalGender` | Keep both edges in the types for later levels; keep past meters in the save; two versions of each Hindi line | The developer's yes. Code for an edge that never ends anything would be weight nobody uses | A later level that wants a top edge needs a new field and a migration |
+| D-42 | 2026-12-31 | **The order of work is [BUILD-PLAN.md](BUILD-PLAN.md),** in phases, replacing IDEA.md's 18 slices. The M0 checks below are split up: a short experiment answers each one before the first phase that needs it, and the first three phases of the real app prove 1 to 6 again. Check 7, music, waits until just before sound is built, because nothing else rests on it | One big first slice that proves all seven | A wrong assumption then stops one short phase, not a slice | Certainty about sound until late in the plan. The fallback, our own Kotlin player, touches one folder |
+| D-43 | 2026-12-31 | **Three emulators of our own, for Android 7, 9 and 16,** made from system images already on this PC, so nothing is downloaded. Made once the developer says yes | Keep sharing `LowEnd_A9`; free space on the full Android 16 one | `LowEnd_A9` now also runs three of the developer's other apps, and our tests change its screen size, fonts and free space. **Corrects** D-15 and LLD.md's U4, which expected a large download | Several GB of disk (existing ones here take 3 to 11 GB each; 74 GB are free) |
+| D-44 | 2026-12-31 | **Proposed, until the build plan is approved: the closed test opens before the last features are built.** The explainers, the last 16 files and sound reach the testers as updates | Open it when every feature is done | Google's 14 days then run while we build. Real phones also prove that an update keeps a career (SAVE-3) before strangers depend on it | The testers' first career has 32 files instead of 48, no explainers and no sound |
 
-**M0 must prove these on a real phone before anything is built on top:**
+**The M0 checks.** Each must be proven before anything is built on it (D-42). BUILD-PLAN.md's coverage check names the phase for each:
 1. Hindi test strings render correctly with native text (F1).
 2. The release manifest has **zero** permissions, no deep links, isn't debuggable, and has its backup rules (C3).
 3. Target API 36 and 16 KB alignment pass Play Console's upload checks (C13).

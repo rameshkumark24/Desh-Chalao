@@ -1,6 +1,6 @@
 # Desh Chalao: Product Requirements
 
-**Version 1.6 · 2026-12-30.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md), how the code is laid out is in [LLD.md](LLD.md), how the screens connect is in [APP-FLOW.md](APP-FLOW.md), how they look is in [DESIGN.md](DESIGN.md), what can go wrong is in [EDGE-CASES.md](EDGE-CASES.md), and how it earns money is in [MONETISATION.md](MONETISATION.md). Read it before touching code.
+**Version 1.7 · 2026-12-31.** This is the source of truth for what Desh Chalao is and does. How it's built is in [TRD.md](TRD.md), how the code is laid out is in [LLD.md](LLD.md), the order it's built in is in [BUILD-PLAN.md](BUILD-PLAN.md), how the screens connect is in [APP-FLOW.md](APP-FLOW.md), how they look is in [DESIGN.md](DESIGN.md), what can go wrong is in [EDGE-CASES.md](EDGE-CASES.md), and how it earns money is in [MONETISATION.md](MONETISATION.md). Read it before touching code.
 - **It stands alone.** [IDEA.md](IDEA.md), [RESEARCH.md](RESEARCH.md) and [COMPETITORS.md](COMPETITORS.md) are the background it was built from. Where a reason lives there, it's cited as I§, R§ or C§.
 - **If they disagree, this file wins.** Change this file first, then the code.
 - **What vs how:** this file holds the what and the why. How it is built belongs in the TRD.
@@ -51,20 +51,20 @@
 2. **You weigh it.** There are 2–3 options, and each shows arrows (↑/↓) on the meters it would move. Reading takes about 10–20 seconds.
 3. **You decide.** One tap. The meters animate and a one-line consequence appears.
 4. **Sometimes you learn.** A "How it really works" card explains the real institution behind the file, with its source.
-5. **You're warned.** A meter close to its edge shows a warning in words.
+5. **You're warned.** A meter that is running low shows a warning in words.
 6. **Next day.** You tap to go on. A sitting is about 5–10 files, roughly 2 minutes. Nothing runs on a clock: leave for a minute or a month and the same file is waiting.
 
 **The longer loop:**
 - You govern through the 48-day term, then face the election, a result screen that judges your record.
 - Win, and you rise. In v1 the screen says the CM level arrives in an update, and your career is kept for it.
-- Lose, or let a meter hit its edge, and the career ends. You can start again in any state.
+- Lose, or let a meter fall to 0, and the career ends. You can start again in any state.
 
 ---
 
 ## 4. Features: v1
 
-**v1 is** the first version sized in the Business verdict (I§ Business verdict §3). It takes 41 build sessions, about 82 hours, which is about 11 weeks to public at 10 hours a week. It contains:
-- the MLA level only: one 48-day term, 40 files plus at least 8 recurring files, about 10 explainers and 3–4 crisis endings;
+**v1 is** the first version sized in the Business verdict (I§ Business verdict §3). The phases and the current estimate are in [BUILD-PLAN.md](BUILD-PLAN.md#milestones). It contains:
+- the MLA level only: one 48-day term, 40 files plus at least 8 recurring files, about 10 explainers and 4 crisis endings;
 - 10 screens plus dialogs (§6; how they connect is in APP-FLOW.md);
 - English and Hindi;
 - offline play, with no ads, purchases, analytics, sign-in, notifications or permissions;
@@ -147,7 +147,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 - **Where Continue leads:**
   - to the explainer, if one is due (F9);
   - to the Term result, after day 48 (F10);
-  - to the crisis ending, if a meter hit its edge (F7);
+  - to the crisis ending, if a meter fell to 0 (F7);
   - otherwise, to the next day's file.
 - **Acceptance:**
   - Given any file, then it shows 2 or 3 options. Each option has arrows for exactly the meters and fund it changes, and no arrow on anything it leaves alone.
@@ -178,12 +178,14 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 ### F7. Meters, warnings and crisis endings
 - **Does:** tracks four meters (Development, Public Approval, Party Standing, Reputation), each a whole number from 0 to 100, plus the constituency fund.
   - A meter inside its warning zone shows a warning in words, plus an icon.
-  - A meter that reaches 0 or 100 ends the career in a crisis ending, which has its own story screen. v1 has 3–4 endings.
+  - A meter that falls to 0 ends the career in a crisis ending. v1 has four, one per meter, each with its own story screen.
+  - A meter at 100 ends nothing and shows no warning.
 - **Acceptance:**
-  - Given a meter enters its warning zone, then the Desk shows a line naming the meter and the edge it's near (e.g. "Public Approval is dangerously low"), and the line is readable without colour.
-  - Given a meter outside its warning zone, when any option is chosen, then that meter cannot reach 0 or 100 that day. It stops inside the zone, and the warning shows.
-  - Given a meter reaches 0 or 100, then after the Outcome's Continue the matching ending shows. It names the meter and the day its warning first showed (e.g. "Public Approval fell to 0 on Day 23. You were warned on Day 21."). The career is over, and the ending offers New career and Home.
+  - Given a meter enters its warning zone, then the Desk shows a line naming the meter that is low (e.g. "Public Approval is dangerously low"), and the line is readable without colour.
+  - Given a meter outside its warning zone, when any option is chosen, then that meter cannot reach 0 that day. It stops inside the zone, and the warning shows.
+  - Given a meter reaches 0, then after the Outcome's Continue the matching ending shows. It names the meter and the day its warning first showed (e.g. "Public Approval fell to 0 on Day 23. You were warned on Day 21."). The career is over, and the ending offers New career and Home.
   - Across thousands of simulated careers, no crisis ending happens without a warning the day before or earlier.
+  - Given a meter reaches 100, then the career goes on, no warning shows, and the meter can fall again later.
 - **Does not:** end a career without warning. Whether an empty fund ends a career is open (§10). Until it's decided, an empty fund only makes costly options unavailable.
 
 ### F8. Next-rung goal panel
@@ -191,7 +193,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 - **Acceptance:**
   - Given any day, when the strip is tapped, then the panel shows the exact rule the election will apply and the player's current standing.
   - Closing the panel returns to the same file.
-- **Does not:** hide any factor the election uses, or change the rule during a career. The rule's content is open (§10).
+- **Does not:** hide any factor the election uses, or change the rule during a career. The rule looks only at the numbers after Day 48's decision (rule 7).
 
 ### F9. Explainers ("How it really works")
 - **Does:** after about 10 of the v1 files, a card explains the real institution or process behind the file. It shows a source line (the publisher and title), "Checked on ‹date›", and a "Report a wrong fact" button. Settings can turn explainers on or off.
@@ -276,7 +278,7 @@ Each feature lists what it **does**, its **acceptance** checks (given / when / t
 - **Does:** ships in English and Hindi:
   - 40 files with chains, plus at least 8 recurring constituency files (rule 16);
   - about 10 explainers;
-  - 3–4 crisis endings;
+  - 4 crisis endings, one per meter;
   - the intro, the election texts and the defeat text.
 - **Acceptance:**
   - The content validator passes with zero errors (its rules are §7.7).
@@ -457,7 +459,9 @@ Their empty states:
 4. **The v1 term is 48 days** (two in-game years of 24 days). The election follows day 48 at once.
 5. **Levels go MLA → CM → PM, in order, earned only by results.** No skipping, and no level is ever sold. v1 holds the MLA level.
 6. **A won MLA career is kept unchanged,** even while a new career is played beside it, and continues in the CM level when that update ships. The record carries upward, which is the USP's distinctive part. A crisis ending or a lost election ends a career for good.
-7. **The goal panel and the election use the same rule.** The rule never changes during a career, and the election result depends on nothing else. (The rule itself is open, §10.)
+7. **The goal panel and the election use the same rule.** The rule never changes during a career, and the election result depends on nothing else.
+   - **It judges only the numbers after Day 48's decision,** such as "Public Approval at least 50". How the player got there doesn't count.
+   - The numbers themselves are set with the simulator (§7.10).
 8. **If day 48's decision causes a crisis, the crisis ending shows** and there is no election.
 
 ### 7.2 Files and options
@@ -482,10 +486,10 @@ Their empty states:
 
 ### 7.3 Meters, money and endings
 19. **Meters are whole numbers from 0 to 100:** Development, Public Approval, Party Standing and Reputation. The constituency fund is in-game ₹ only and is never real money.
-20. **Within W points of 0 or 100, a meter is in its warning zone** and shows a warning in words. That means at W or below, and at 100 − W or above.
-21. **No crisis without a warning.** A meter can reach 0 or 100 only from inside its warning zone. A change that would carry it from outside the zone to the edge in one step stops inside the zone instead.
-22. **A meter at 0 or 100 ends the career** with that edge's ending. Which edges end the career, and how the 3–4 v1 endings are shared among them, is open (§10).
-23. **Two meters hitting an edge on the same decision:** the ending is the one for the meter that overshot furthest (measured before stopping at the edge). A tie goes to a fixed order kept in the content data.
+20. **Within W points of 0, a meter is in its warning zone** and shows a warning in words. That means at W or below. Nothing warns near 100.
+21. **No crisis without a warning.** A meter can reach 0 only from inside its warning zone. A change that would carry it from outside the zone to 0 in one step stops inside the zone instead.
+22. **A meter at 0 ends the career** with that meter's own ending: four meters, four endings. A meter at 100 ends nothing. It stays there until a decision lowers it.
+23. **Two meters reaching 0 on the same decision:** the ending is the one for the meter that overshot furthest (measured before stopping at 0). A tie goes to a fixed order kept in the content data.
 24. **An empty fund only blocks costly options** (rule 11). This is provisional, because whether it ends the career is open (§10).
 25. **Nothing bought ever changes** a meter, the fund, the election rule or a file's options.
 
@@ -510,7 +514,7 @@ Their empty states:
 ### 7.6 Language
 36. **One language at a time, everywhere.** Switching never changes the career.
 37. **Every string ships in both languages, or the build fails.** If Hindi can't render correctly, Hindi isn't offered at all.
-38. **Hindi addresses the player as आप.**
+38. **Hindi addresses the player as आप, in forms that suit any gender.** "आपको फिर से चुना गया", never "आप फिर से चुने गए". No name on the list carries a gender in the game, and no line has two versions.
 
 ### 7.7 Content (what may exist)
 39. **People and parties are fictional.** The only party names are "Your Party", "Ruling Alliance" and "Opposition". No real politician, party, symbol, party colour scheme or lookalike appears.
@@ -571,7 +575,8 @@ These are set with the balance simulator before the closed test, not guessed, an
 | W | Width of the warning zone, in points | Open |
 | Starting values | The four meters and the fund on Day 1 | Open |
 | Effect sizes | How far each option moves each meter | Set file by file in the content |
-| Resting place | Where a meter stops when rule 21 holds it back | 1 or 99 (proposed) |
+| Resting place | Where a meter stops when rule 21 holds it back | 1 (proposed) |
+| The election's numbers | What each meter in the rule needs on Day 48 (rule 7) | Open |
 
 ---
 
@@ -638,8 +643,8 @@ These are product requirements. Each is checked before every release unless it s
 | MLA · Chief Minister (CM) · Prime Minister (PM) | विधायक · मुख्यमंत्री · प्रधानमंत्री | The three levels | "Prime Minister of India", "CM of ‹real state›" as a title |
 | term | कार्यकाल | The 48 days ending in an election | season, round |
 | day | दिन | One decided file | turn |
-| election · re-elected · defeated | चुनाव · फिर से चुने गए · हार | The term-end judgement | vote count, seats |
-| crisis ending | (each ending has its own title) | A meter at its edge ends the career. Player-facing line: "Your career ends here." | death, die, killed, game over |
+| election · re-elected · defeated | चुनाव · फिर से चुना गया · हार | The term-end judgement. As a sentence: आपको फिर से चुना गया (rule 38) | vote count, seats. In Hindi, never फिर से चुने गए: it makes every player a man |
+| crisis ending | (each ending has its own title) | A meter at 0 ends the career. Player-facing line: "Your career ends here." | death, die, killed, game over |
 | warning | चेतावनी | A meter inside its warning zone | danger flash with no words |
 | How it really works | असल में कैसे होता है | The explainer card's title | lesson, quiz, fact |
 | source · checked on | स्रोत · जाँच की तारीख | The explainer's citation | — |
@@ -669,12 +674,12 @@ These are product requirements. Each is checked before every release unless it s
 
 These are genuinely undecided. Don't guess them in code: ask, then record the answer here.
 
-1. **The election rule:** what wins re-election at the end of the MLA term, which is also what the goal panel says. Decide before writing the content, with the balance simulator.
-2. **Endings:** which meter edges (four meters × two edges) end the MLA career, and how the 3–4 v1 crisis endings are shared among them.
+1. **The election rule: answered on 2026-12-31.** It judges only the numbers after Day 48's decision. Now in rule 7. Which meters it uses and how much each needs is a tuning value (#6).
+2. **Endings: answered on 2026-12-31.** Only a meter at 0 ends a career: four meters, four endings. A meter at 100 ends nothing. Now in F7 and rules 20–23.
 3. **The fund:** does an empty constituency fund end the career, as the PM Treasury does? For now it only blocks costly options (rule 24).
-4. **Hindi and the player's gender:** Hindi verbs agree with gender, and each list name implies one. Either each name carries a grammatical gender and the text has variants where needed, or every player-facing Hindi line is written in forms that suit anyone. Decide before the first file is written. The vocabulary's "फिर से चुने गए" is masculine; "आपको फिर से चुना गया" suits anyone (EDGE-CASES.md, TEXT-2 and TEXT-3).
+4. **Hindi and the player's gender: answered on 2026-12-31.** Every Hindi line about the player is written in forms that suit anyone. Now in rule 38 and §9 (EDGE-CASES.md, TEXT-2 and TEXT-3).
 5. **People:** who writes the files, who checks the facts, and who is the fluent Hindi reviewer.
-6. **Tuning values:** W and the starting values (§7.10), set by the balance simulator before the closed test. N starts at 7 (#13).
+6. **Tuning values:** W, the starting values and the election's numbers (§7.10), set by the balance simulator before the closed test. N starts at 7 (#13).
 7. **Measuring "D7" without analytics.** The stop rule and the go result use D7: the share of players who play on day 7. With no analytics SDK, Play Console doesn't report it. It reports installs, how many people still have the app installed after 7 and 30 days, and 30-day active users. Choose one:
    - use "still installed after 7 days" in its place, with new thresholds;
    - judge on installs alone;
@@ -696,6 +701,8 @@ These are genuinely undecided. Don't guess them in code: ask, then record the an
 
 17. **The first pack's price: ₹49,** not ₹99. The 1% of buyers behind the ₹99 plan came from a ₹49 product. Now in F18.
 18. **Our own refund promise: yes.** A full refund for any reason within 14 days, and at any time if the pack doesn't work or a child bought it. A refund costs at most ₹41.65. Now in F18, C15 and C16.
+
+**Answered on 2026-12-31** ("yes proceed with recommendation to all questions"): #1, #2 and #4 above. **Still open:** #3, #5, #6, #7, #8 and #10. BUILD-PLAN.md says which phase needs each one.
 
 ---
 
@@ -761,3 +768,4 @@ Each of these is a decision, not an accident.
 | 1.4 | 2026-12-23 | **The developer's yes to all six edge-case decisions** (§10 #11–#16).<br>• **Won careers:** the latest win is kept aside while a new career is played (rules 1, 6, 26; F3, F4, F10, F11; D1).<br>• **The draw:** skips a file with no way out (rule 15).<br>• **Recurring files:** at least N + 1, starting with N = 7 and 8 files (rule 16, F14, §7.10).<br>• **Names:** first names only (rule 39, F4).<br>• **Hindi:** "Your Party" is just पार्टी, once the Hindi reviewer agrees (§9).<br>• **Launch:** the closed test runs during the early-2027 state elections, the public launch after the last result (C14) |
 | 1.5 | 2026-12-23 | **From MONETISATION.md: the money model.**<br>• **F18 added:** scenario packs and the Store, for v1.1.<br>• **The first pack:** Budget Crisis at ₹49 instead of ₹99, as its own 24-day scenario beside the career.<br>• **When packs are mentioned** (rule 50): never before the first career has ended, never on a crisis ending.<br>• **From v1:** the save remembers that a career has ended (rule 31, D1).<br>• **Refunds:** our own terms after Google's (C15, C16, D4).<br>• **New open questions:** 17 and 18; #9 now has a recommendation |
 | 1.6 | 2026-12-30 | **The developer's yes to the three money recommendations** (§10 #9, #17, #18): a pack is its own scenario, the first costs ₹49, and we refund within 14 days for any reason. No rule changed, because F18 was already written that way. The code's layout is now in LLD.md |
+| 1.7 | 2026-12-31 | **The developer's yes to the three questions from LLD.md** (§10 #1, #2, #4).<br>• **The election** judges only the numbers after Day 48's decision (rule 7).<br>• **Only a meter at 0 ends a career:** four endings, one per meter. A meter at 100 ends nothing and shows no warning (F7, with one new check; rules 20–23).<br>• **Hindi suits any gender** (rule 38), so §9's word for "re-elected" changed.<br>• **The order of work** is now in BUILD-PLAN.md |

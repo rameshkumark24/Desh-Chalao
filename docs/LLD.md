@@ -1,9 +1,9 @@
 # Desh Chalao: Low-level design
 
-**Version 1.0 · 2026-12-30.** How the code is laid out: which folder, which layer, which function, which test. Built from [PRD.md](PRD.md) §7, [TRD.md](TRD.md), [APP-FLOW.md](APP-FLOW.md), [DESIGN.md](DESIGN.md), [EDGE-CASES.md](EDGE-CASES.md), [MONETISATION.md](MONETISATION.md) and the Hardening decisions in [IDEA.md](IDEA.md).
+**Version 1.1 · 2026-12-31.** Version 1.1 follows the developer's three answers and points at the build plan. How the code is laid out: which folder, which layer, which function, which test. Built from [PRD.md](PRD.md) §7, [TRD.md](TRD.md), [APP-FLOW.md](APP-FLOW.md), [DESIGN.md](DESIGN.md), [EDGE-CASES.md](EDGE-CASES.md), [MONETISATION.md](MONETISATION.md) and the Hardening decisions in [IDEA.md](IDEA.md).
 - **Who wins a disagreement:** the PRD on what the app does, the TRD on the big technical choices and the stored data. This file wins on names, folders and function signatures.
 - **"Tested"** means I ran it on this PC on 2026-12-30, with throwaway code that isn't in the repo. **"Read"** means I read it in the installed library code. **"Estimate"** is my judgement.
-- **Slice numbers** are the ones in EDGE-CASES.md ("How the ranking works"). They're provisional until the build plan exists.
+- **Slice numbers** are the old ones from IDEA.md. [BUILD-PLAN.md](BUILD-PLAN.md#old-slices-new-phases) says which phases do each one's work, and wins where they differ.
 
 ---
 
@@ -242,7 +242,7 @@ type DecideResult =
   | { ok: false; reason: 'stale_seq' | 'option_unavailable' | 'career_over' };
 type GameEvent =
   | { type: 'meter'; id: MeterId; from: number; to: number }
-  | { type: 'warning'; id: MeterId; edge: 'low' | 'high' }
+  | { type: 'warning'; id: MeterId }                 // always the low side: 100 ends nothing (rule 22)
   | { type: 'ending'; endingId: string }
   | { type: 'election'; won: boolean };
 
@@ -511,7 +511,7 @@ These times come from shorter measured runs (56,056 careers took 7.8 s with 14 p
 
 ## 7. ⭐ The test strategy
 
-Four levels. **Every slice ships with its tests.** The table [below](#what-each-slice-owes) says which.
+Four levels. **Every phase ships with its tests.** The table [below](#what-each-slice-owes) gives them by old slice, and BUILD-PLAN.md by phase.
 
 ### CODE: is each rule right?
 
@@ -546,7 +546,7 @@ There are no endpoints, so these are the joins that can break:
 ### PRODUCT: does it do its job?
 
 - **What:** the given / when / then checks of each feature in PRD §4, done by hand on the release build.
-- **When:** at each milestone: the end of slice 1, the first playable Desk (slice 9), all screens (slice 12), before the closed test (slice 18), and v1.1.
+- **When:** in every phase that completes one of them, and all of them again at each milestone in BUILD-PLAN.md.
 - **Who:** I run what a command can prove. You judge the rest: is it fair, is it readable, is it fun?
 
 ### The hardening rules: the way around each, tried and refused
@@ -634,7 +634,7 @@ npx expo export --platform android # the app's JavaScript builds; no Android too
 **When `app.json`, `package-lock.json`, `plugins/` or `modules/` changes, and for every release:** generate the Android project, build the release app with a throwaway key, and run the guard on its manifest. Nothing else in the repo can change what the app declares, so other pushes skip it. Whether GitHub's machines can do this is U8 in §10.
 
 - **CI never holds the upload key** (C17). The release you upload is built and signed on your PC.
-- **`content`, `simulate`, `guard` and `release` don't exist yet.** The slices that build them add them, and add their commands to CLAUDE.md once they've run.
+- **`content`, `simulate`, `guard` and `release` don't exist yet.** The phases that build them add them, and add their commands to CLAUDE.md once they've run.
 
 ### Save-format changes
 
@@ -717,26 +717,26 @@ There are no `.env` files, because there's nothing to hide or switch.
 
 ## 10. The unknowns
 
-Nobody has proven these yet, and the design leans on them. The build plan turns each into a spike. **The time-boxes are my working time, builds included** (estimates; the first debug build took 14 minutes here). When a box runs out, take the last column.
+Nobody has proven these yet, and the design leans on them. **[BUILD-PLAN.md](BUILD-PLAN.md#unknowns) has one short phase, a spike, for each.** Its answer goes in the last column, with the date and what was measured. **The time-boxes are my working time, builds included** (estimates; the first debug build took 14 minutes here). When a box runs out, take the "no" column.
 
-| # | The question | Box | Slice | If the answer is no |
+| # | The question | Box | If the answer is no | Answer |
 |---|---|---|---|---|
-| **U1** | Does a **release** build work on this PC, with no permissions at all? Only debug builds have ever been made here. Today's attempt to make just the release manifest stopped because the release libraries aren't downloaded yet | 1 h | 1 | Find what needs the permission and remove it. The TRD's last resort is Compose, and the whole screen layer changes, so this comes first |
-| **U2** | Do the four Kotlin save operations really reach the disk on Android 7 to 16, and stay under 150 ms on a 2 GB phone? Time 200 saves | 45 min | 1, 6 | Drop the read-back and keep "Saving…" on the row |
-| **U3** | Does Hindi draw right at our line heights, on Android 9 and 15? | 30 min | 2 | Raise the line heights. If letters still break, ship English only (F1) |
-| **U4** | Can this PC test Android 15 or 16? Its Android 16 emulator is full. A fresh one is a large download and **needs your yes** | 30 min | 1 | A friend's phone, plus Play's free pre-launch report |
-| **U5** | Does music play with expo-audio's extra permissions blocked, without stopping the player's own? | 45 min | 1 | Play sounds from our own Kotlin module |
-| **U6** | Does the release app start within 3 s on `LowEnd_A9`, with 240 KB of content and three fonts? | 20 min | 2 | Load Kalam after the first screen, then split the content |
-| **U7** | Do the meters move smoothly on a slow phone when we stretch a bar from its left edge? | 20 min | 8–9 | Slide a full bar inside a clipped box |
-| **U8** | Can GitHub's machines build the release app with SDK 37, and how long does it take? | 1 h | 1 | The guard runs in the release script on this PC, and CI does the rest |
-| **U9** | Can plain `adb` drive the app: find a button by its label and tap it? The test kit has never run against the app | 30 min | 7 | Ask you about installing Maestro (TRD D-12) |
-| **U10** | After Erase, does Android's next backup really replace the old career? | 30 min | 11 | Turn Android backup off for the saves. The cost: a new phone starts from zero |
-| **U11** | Does Restart (`reloadAppAsync`) work in a release build, after a screen has crashed? The code is there (read) | 15 min | 10 | Close the game and ask the player to open it again |
-| **U12** | Does "Open storage settings" work on Android 11 and later? React Native first asks Android whether anything can open it (read), the same kind of question that fails for email (NET-1) | 15 min | 8–9 | Start it from our Kotlin module, or say where to find it in words |
-| **U13** | Does React Native Testing Library 14 run with React 19.3 and Jest 30? Its npm page says it should | 10 min | 7 | Test sessions and view functions only, and rely on screenshots |
-| **U14** | v1.1: does our own billing module tell us, offline, what the player owns? | 1½ h | v1.1 A | expo-iap, checked by the guard (TRD D-09) |
+| **U1** | Does a **release** build work on this PC, with no permissions at all? Only debug builds have ever been made here. Today's attempt to make just the release manifest stopped because the release libraries aren't downloaded yet | 1 h | Find what needs the permission and remove it. The TRD's last resort is Compose, and the whole screen layer changes, so this comes first | |
+| **U2** | Do the four Kotlin save operations really reach the disk on Android 7 to 16, and stay under 150 ms on a 2 GB phone? Time 200 saves | 45 min | Drop the read-back and keep "Saving…" on the row | |
+| **U3** | Does Hindi draw right at our line heights, on Android 9 and 16? (There's no Android 15 image here) | 30 min | Raise the line heights. If letters still break, ship English only (F1) | |
+| **U4** | Can this PC test Android 16? Its one Android 16 emulator is full. The system image for a fresh one is already here, so nothing needs downloading, but making one **needs your yes** | 30 min | A friend's phone, plus Play's free pre-launch report | |
+| **U5** | Does music play with expo-audio's extra permissions blocked, without stopping the player's own? | 45 min | Play sounds from our own Kotlin module | |
+| **U6** | Does the release app start within 3 s on an Android 9 emulator with 2 GB, with 240 KB of content and three fonts? | 20 min | Load Kalam after the first screen, then split the content | |
+| **U7** | Do the meters move smoothly on a slow phone when we stretch a bar from its left edge? | 20 min | Slide a full bar inside a clipped box | |
+| **U8** | Can GitHub's machines build the release app with SDK 37, and how long does it take? | 1 h | The guard runs in the release script on this PC, and CI does the rest | |
+| **U9** | Can plain `adb` drive the app: find a button by its label and tap it? The test kit has never run against the app | 30 min | Ask you about installing Maestro (TRD D-12) | |
+| **U10** | After Erase, does Android's next backup really replace the old career? | 30 min | Turn Android backup off for the saves. The cost: a new phone starts from zero | |
+| **U11** | Does Restart (`reloadAppAsync`) work in a release build, after a screen has crashed? The code is there (read) | 15 min | Close the game and ask the player to open it again | |
+| **U12** | Does "Open storage settings" work on Android 11 and later? React Native first asks Android whether anything can open it (read), the same kind of question that fails for email (NET-1) | 15 min | Start it from our Kotlin module, or say where to find it in words | |
+| **U13** | Does React Native Testing Library 14 run with React 19.3 and Jest 30? Its npm page says it should | 10 min | Test sessions and view functions only, and rely on screenshots | |
+| **U14** | v1.1: does our own billing module tell us, offline, what the player owns? | 1½ h | expo-iap, checked by the guard (TRD D-09) | |
 
-**One is a question for you, not a spike: the election rule (PRD §10 #1).** The design judges the numbers on Day 48, such as "Public Approval at least 50". A rule that looks back, such as "above 50 for 30 days", needs another field in the save. So the *kind* of rule must be settled **before slice 4**. Its exact numbers can wait for the simulator.
+**The election rule is settled** (PRD §10 #1, 2026-12-31): it judges only the numbers after Day 48's decision, such as "Public Approval at least 50". So the save needs no extra field. The exact numbers wait for the simulator.
 
 ---
 
@@ -796,4 +796,4 @@ module.exports = defineConfig([
 ```
 
 - **Jest's two groups:** `rules` uses the preset `jest-expo/node` and runs `domain/`, `saves/` and `tools/`. `app` uses `jest-expo` and runs the screens.
-- **New packages,** all for development only, each installed in the slice that needs it, after your yes: `csv-parse`, `zod`, `@types/node` (slice 3), `@testing-library/react-native` and `test-renderer` (slice 7).
+- **New packages,** all for development only, each installed in the phase that needs it, after your yes: `csv-parse`, `zod`, `@types/node`, `@testing-library/react-native` and `test-renderer`. BUILD-PLAN.md lists when.

@@ -1,7 +1,7 @@
 # Desh Chalao: Edge cases
 
-**Version 1.3 · 2026-12-30.** Version 1.3 corrects three fixes that the low-level design tested ([LLD.md](LLD.md)): SAVE-5, SAVE-7 and ABUSE-6. Everything that can go wrong with this app, ranked, each with a way to prove it's handled. Built from [PRD.md](PRD.md), [TRD.md](TRD.md), [APP-FLOW.md](APP-FLOW.md), [RESEARCH.md](RESEARCH.md) and [DESIGN.md](DESIGN.md).
-- **Building a slice?** Find your slice number in the [ranking](#the-ranking), build what each item asks for, and run its **Prove it** before calling the slice done.
+**Version 1.4 · 2026-12-31.** Version 1.4 follows the developer's three answers (DATA-3, TEXT-2, END-4, END-5, END-8). Version 1.3 corrects three fixes that the low-level design tested ([LLD.md](LLD.md)): SAVE-5, SAVE-7 and ABUSE-6. Everything that can go wrong with this app, ranked, each with a way to prove it's handled. Built from [PRD.md](PRD.md), [TRD.md](TRD.md), [APP-FLOW.md](APP-FLOW.md), [RESEARCH.md](RESEARCH.md) and [DESIGN.md](DESIGN.md).
+- **Building a phase?** [BUILD-PLAN.md](BUILD-PLAN.md) lists the items each phase owns. Build what each one asks for, and run its **Prove it** before calling the phase done.
 - **If this file and the PRD disagree,** the PRD wins.
 - **Nothing here has been run on a phone.** No screens exist yet. These come from the docs, the installed library code, Google's pages and small simulations. An item says so where it rests on memory or on reading code alone.
 
@@ -54,6 +54,8 @@ The developer said yes to all six. The PRD holds the rules now.
 | TEXT-8 | Say just पार्टी in Hindi, not आपकी पार्टी? | **Yes,** once the Hindi reviewer agrees (§9) | The content |
 | WORLD-5 | Launch before, during or after the early-2027 state elections? | **Closed test during, public launch after the last result** (C14) | The release date, slice 18 |
 
+**Decided on 2026-12-31** (PRD §10 #1, #2, #4): the election judges only Day 48's numbers (END-4), only a meter at 0 ends a career (END-8), and the Hindi suits any gender (TEXT-2).
+
 **Quick jobs only the developer can do:**
 - Switch off Issues and Wiki on GitHub, and limit pull requests to collaborators (ABUSE-3).
 - Make a separate Gmail for the game, with its filter and automatic reply (ABUSE-4, SHIP-4).
@@ -80,7 +82,7 @@ The developer said yes to all six. The PRD holds the rules now.
 - **promise:** the PRD promises it in so many words.
 - **nearly free:** it costs minutes while that part is being built, and much more later. **If time runs short, cut these first.**
 
-**Owners are slice numbers** from the plan in IDEA.md (Business verdict §3). They're provisional until the build plan exists:
+**Owners are slice numbers** from the old plan in IDEA.md (Business verdict §3). [BUILD-PLAN.md](BUILD-PLAN.md#edge-cases) now gives each item its phase, and wins where they differ:
 
 | Slice | Builds | Slice | Builds |
 |---|---|---|---|
@@ -523,10 +525,10 @@ One career, one phone, one writer. The races left are between the player's finge
 - **Trigger:** A meter lands exactly on the warning line. An option costs exactly what the fund holds. A file comes back exactly N days later.
 - **If unhandled:** Each of those PRD rules can be read two ways. The engine, the simulator and the Desk pick different ones, and one day a warning doesn't show before a crisis.
 - **Should:** One meaning each, now written in PRD §7:
-  - **Warning:** at W or below, and at 100 − W or above.
+  - **Warning:** at W or below. Nothing warns near 100.
   - **Affordable:** the cost is no higher than the fund. Spending the last rupee is allowed.
   - **Repeat:** a file may return when today minus its last day is more than N.
-  - **Stopped by rule 21:** the meter rests at 1 or 99 (proposed, PRD §7.10).
+  - **Stopped by rule 21:** the meter rests at 1 (proposed, PRD §7.10).
 - **Fix:** Client: the engine. One function for each, which the Desk and the simulator also use.
 - **Prove it:** Test: W − 1, W and W + 1; a cost one below, equal to and one above the fund; gaps of N and N + 1; a drop of 100 from W + 1.
 
@@ -1155,7 +1157,7 @@ Hindi is half the product, and you can't see its mistakes in an English test.
 - **Trigger:** Hindi verbs carry gender. The player picked Meera, and the Term result says "आप हार गए".
 - **If unhandled:** The wrong gender, on the most emotional screen in the game.
 - **Should:** Lines about the player use forms that suit anyone, such as "आपको फिर से चुना गया".
-- **Fix:** You: decide it before the first file is written (PRD §10 #4). Build check: flag gendered verb endings after आप for the reviewer.
+- **Fix:** Decided on 2026-12-31: every Hindi line about the player suits any gender (PRD rule 38). Build check: flag gendered verb endings after आप for the reviewer.
 - **Prove it:** By hand: the reviewer reads every line about the player twice, once as Meera and once as Arjun. Test: "आप हार गए" is flagged.
 
 ### TEXT-3: "आप" reads as the Aam Aadmi Party
@@ -1259,18 +1261,18 @@ A career ends once, in seconds, after 48 days of play. It's the moment players r
 - **Trigger:** The election rule, or the tuning, makes Day 30's numbers decide the Term result. Or one state can't reach the goal at all.
 - **If unhandled:** Eighteen days with nothing at stake, or a state that always loses.
 - **Should:** Both results stay possible until late in the term, in every state.
-- **Fix:** Build check: the simulator reports the win rate per state, and the day each result became certain. It waits for the election rule (PRD §10 #1).
+- **Fix:** Build check: the simulator reports the win rate per state, and the day each result became certain. The rule looks only at Day 48's numbers (PRD rule 7), so late days can still change it.
 - **Prove it:** Simulator: 10,000 careers per state with three ways of playing (random, careful, greedy). Pass: win rates within 10 points of each other across the states.
 
 ### END-5: Two endings at once
 
 **8** (likelihood 2 × damage 4) · **Before v1 (promise)** · slices 4–5
 
-- **Trigger:** Day 48's decision also takes Party Standing to 0. Or one decision pushes two meters over their edges.
+- **Trigger:** Day 48's decision also takes Party Standing to 0. Or one decision pushes two meters below 0.
 - **If unhandled:** A ruined career wins an election, or two endings fight over the screen.
-- **Should:** A crisis beats the election (rule 8). The meter that went furthest past its edge wins, and a tie goes to the fixed order (rule 23).
+- **Should:** A crisis beats the election (rule 8). The meter that went furthest past 0 wins, and a tie goes to the fixed order (rule 23).
 - **Fix:** Client: the engine.
-- **Prove it:** Test: Day 48 with a crisis; two meters past their edges by 3 and 5; an exact tie.
+- **Prove it:** Test: Day 48 with a crisis; two meters past 0 by 3 and 5; an exact tie.
 
 ### END-6: The goal panel said yes, the election said no
 
@@ -1298,9 +1300,9 @@ A career ends once, in seconds, after 48 days of play. It's the moment players r
 
 - **Trigger:** Public Approval climbs to 100. The player is proud of it, and the career ends (rule 22).
 - **If unhandled:** It feels like a bug. "Public Approval is dangerously high" explains nothing, and unfair endings are the genre's second-biggest complaint.
-- **Should:** A top edge that ends a career says why, days before: "Your seniors think you want their job." One that doesn't end it shows no warning at all.
-- **Fix:** You: decide which edges end a career (PRD §10 #2). Build check: each of those has its own warning line and its own ending, in both languages.
-- **Prove it:** Test: an ending edge without its own warning line fails. By hand: show five people the Desk at 95 and ask what happens if it goes up. Pass: all five say something bad.
+- **Should:** Settled on 2026-12-31: a meter at 100 ends nothing (PRD rule 22), so it shows no warning at all.
+- **Fix:** Client: the engine knows only the low edge. Build check: each of the four meters has its own warning line and its own ending, in both languages.
+- **Prove it:** Test: a meter driven to 100 gives no warning and no ending, and falls again normally. A meter without its own warning line or ending fails the build. By hand: `put_save` a career with Public Approval at 100, and play a day.
 
 ## 14. The real country moves on ⭐ added
 

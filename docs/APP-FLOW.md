@@ -1,6 +1,6 @@
 # Desh Chalao: App flow
 
-**Version 1.3 · 2026-12-23.** Version 1.3 adds the paid packs of v1.1 (§1.8, Journey 4). Version 1.2 kept a won career aside, which fixes break B1. Version 1.1 changed what a cold start opens when the player missed something (§1.1, §1.3). This maps how the app works as an experience. It is built from [PRD.md](PRD.md) v1.1 (§3 core loop, §4 features, §6 screens, §7 rules) and [TRD.md](TRD.md) v1.1 (§7 auth, deep links and cold start).
+**Version 1.4 · 2026-12-31.** Version 1.4 follows two decisions: only a meter at 0 ends a career, and the Hindi suits any gender (PRD v1.7). Version 1.3 adds the paid packs of v1.1 (§1.8, Journey 4). Version 1.2 kept a won career aside, which fixes break B1. Version 1.1 changed what a cold start opens when the player missed something (§1.1, §1.3). This maps how the app works as an experience. It is built from [PRD.md](PRD.md) v1.1 (§3 core loop, §4 features, §6 screens, §7 rules) and [TRD.md](TRD.md) v1.1 (§7 auth, deep links and cold start).
 - **What it changed:** the PRD's screens and features (now **PRD v1.2**) and the TRD's cold-start rules (TRD §7, decision D-18).
 - **If they disagree,** the PRD wins on what a screen does. This file shows how the screens connect.
 
@@ -50,7 +50,7 @@ flowchart TD
   OUT -->|"Continue, explainer due"| EXP["Explainer"]
   EXP -->|"Continue"| DESK
   OUT -->|"Continue, day 48 decided"| RESULT
-  OUT -->|"Continue, a meter hit 0 or 100"| CRISIS["Crisis ending"]
+  OUT -->|"Continue, a meter fell to 0"| CRISIS["Crisis ending"]
   RESULT --> HOME
   RESULT --> NEW
   CRISIS --> HOME
@@ -164,7 +164,7 @@ Android's back button and gesture. Back never undoes a decision (rule 13) and ne
 
 ### 1.7 ⭐ The table: one row per screen
 
-**Auth:** no screen needs sign-in, because there are no accounts. The "Needs" column shows the real guard (§1.2). The build plan assigns every row to a phase.
+**Auth:** no screen needs sign-in, because there are no accounts. The "Needs" column shows the real guard (§1.2). The [build plan](BUILD-PLAN.md#coverage-check) assigns every row to a phase.
 
 | # | Screen | Needs | How it's reached | Loading | Empty | Error | Offline | If its item was deleted |
 |---|---|---|---|---|---|---|---|---|
@@ -175,7 +175,7 @@ Android's back button and gesture. Back never undoes a decision (rule 13) and ne
 | 5 | Outcome | A career in progress | Replace (tap an option) | None | — | None: the decision is saved before it shows | Works offline | — |
 | 6 | Explainer | A career in progress | Replace (Continue, when due and explainers are on) | None | — | Source link: the browser shows its own error | Text works offline; the source link needs internet | Withdrawn explainer → never shown, and Continue goes to the next day |
 | 7 | Term result | A finished term | Replace (Continue after day 48); Home → Continue (won), or a win kept aside | None | — | — | Works offline | — |
-| 8 | Crisis ending | A career ended in a crisis | Replace (Continue after a meter hits its edge) | None | — | — | Works offline | — |
+| 8 | Crisis ending | A career ended in a crisis | Replace (Continue after a meter falls to 0) | None | — | — | Works offline | — |
 | 9 | Settings | Nothing | Push (Home, Pause) | None | Defaults: sound on, music on, Normal text, explainers on | Erase fails → "Couldn't erase. Try again." | Works offline | — |
 | 10 | About (Privacy text, Terms, Credits, Contact & grievance, Report a wrong fact, version) | Nothing | Push (Home, Settings) | None | — | No email app or browser → dialog with Copy | In-app text works offline; web links need internet | — |
 | D1 | Pause | A career in progress | Modal (pause button; back on Desk or Outcome) | — | — | — | — | Career erased from Settings → the whole stack resets to Language |
@@ -234,7 +234,7 @@ flowchart TD
 |---|---|---|---|---|
 | 0 | The splash, while fonts and content load | — | — | Slow phone: the splash runs longer (target ≤ 3 s on 2–3 GB). Content fails to load → Something went wrong, with Restart |
 | 1 | **Language:** "English" and "हिन्दी", each in its own script | **Tap 1:** a language | Nothing: two words | Hindi didn't ship (F1) → this screen is skipped |
-| 2 | **New career**, with the welcome banner at the top: fiction, not a government, no ads, no timers, nothing to pay to keep going. Then "Pick your state" with a reason under it: "Your state sets the local events you'll face. You can start again in another state later." Then a name row with a suggested name and "Change". Then the 28 states A–Z with a letter index. At the bottom: "Delhi, Puducherry, Jammu & Kashmir and other union territories aren't in this version: their governments work differently." | **Tap 2:** a state (plus one letter-index tap if it's far down). Optionally a different name | **Does the state matter, and can I change it later?** That's the "asked before they understand" moment; the reason line answers it. **"My state isn't here"** for union-territory players; the bottom line answers it. **"Why a name?"** It's pre-selected, so it can be ignored. **A name of the wrong gender** depends on PRD §10 #4 | A mis-tap only highlights the state; nothing starts yet |
+| 2 | **New career**, with the welcome banner at the top: fiction, not a government, no ads, no timers, nothing to pay to keep going. Then "Pick your state" with a reason under it: "Your state sets the local events you'll face. You can start again in another state later." Then a name row with a suggested name and "Change". Then the 28 states A–Z with a letter index. At the bottom: "Delhi, Puducherry, Jammu & Kashmir and other union territories aren't in this version: their governments work differently." | **Tap 2:** a state (plus one letter-index tap if it's far down). Optionally a different name | **Does the state matter, and can I change it later?** That's the "asked before they understand" moment; the reason line answers it. **"My state isn't here"** for union-territory players; the bottom line answers it. **"Why a name?"** It's pre-selected, so it can be ignored. **A name of the wrong gender** can't clash with the text: no Hindi line shows the player's gender (PRD rule 38) | A mis-tap only highlights the state; nothing starts yet |
 | 3 | The button now reads **"Start in Tamil Nadu"** | **Tap 3:** Start | — | — |
 | 4 | **Desk, Day 1:** the intro banner "You've won your Assembly seat in Tamil Nadu. Now the work begins.", the first file from an aide, 2–3 options with arrows, the four meters, the ladder strip, and hint 1: "Tap an option to decide" | **Tap 4:** an option. **The core action is done** | **What the meters mean** (Party Standing or Reputation?): hint 2 explains the arrows, and the goal panel explains the target. **Which way is good?** The arrows show direction, never good or bad, on purpose (rule 12) | **An accidental tap can't be undone** (rule 13, accepted). Storage full → Couldn't save, with Open storage settings |
 | 5 | **Outcome:** "You chose …", the consequence, the meters moving, any warning, and Continue | Continue | — | — |
@@ -260,7 +260,7 @@ flowchart TD
 | Step | They see | They decide | What could confuse them | Where it could fail, and what happens |
 |---|---|---|---|---|
 | 1 | The Desk; an option that pushes a meter past its warning | **Tap 1:** the option | — | — |
-| 2 | **Outcome:** the meter hits 0 or 100 | Continue (**tap 2**) | — | — |
+| 2 | **Outcome:** the meter falls to 0 | Continue (**tap 2**) | — | — |
 | 3a | **Crisis ending:** the story, plus the cause: "Public Approval fell to 0. You were warned on Day 21." | **Tap 3:** "Start a new career" (or Home) | **"That was unfair"** is complaint #2 (205 people). Naming the warning day answers it (rule 21 guarantees there was one) | — |
 | 3b | **Term result, lost:** "Defeated", with the record against the rule (e.g. Party Standing 38 when 55 was needed) | **Tap 3:** New career (or Home) | **"Why did I lose?"** The numbers answer it, and they're the same rule the goal panel always showed (rule 7) | — |
 | 3c | **Term result, won:** "You've been re-elected. The CM level arrives in a free update, and your record carries over." | Home, or New career | **"So what now?"** The CM level isn't here yet. New career starts another one, and the win is kept aside for the update | Nothing is lost, unless an older win is already aside: then a confirmation names both (rule 1) |
@@ -323,7 +323,7 @@ What answers it:
 - the reassurance that they can start again;
 - a highlight-then-"Start in ‹state›" step, so a mis-tap costs nothing.
 
-**The name** comes before understanding too, but it's pre-selected, so nobody has to engage with it. The open gender question (PRD §10 #4) could still make a suggested name feel wrong.
+**The name** comes before understanding too, but it's pre-selected, so nobody has to engage with it. No Hindi line shows the player's gender (PRD rule 38), so a suggested name can't clash with the text.
 
 Nothing else asks first: no sign-up, no permissions, no age question, no consent screen.
 
@@ -361,6 +361,6 @@ So "why do we need this?" never comes up. If reminders ever come, the notificati
 | Storage full blocks play | 1, 2 | Medium | Fixed: Open storage settings |
 | "Unfair death" feeling after a crisis | 3 | Medium | Fixed: the crisis screen names the warning day |
 | Missed outcome after Android killed the app | 2 | Low | Fixed: a "Yesterday" line |
-| A wrong-gender suggested name in Hindi | 1 | Low to medium | Open: PRD §10 #4 |
+| A wrong-gender suggested name in Hindi | 1 | Low to medium | Fixed: the Hindi suits any gender (PRD rule 38) |
 | An accidental tap can't be undone | 1, 2 | Low | Accepted (rule 13) |
 | Newer-save block | cold start | Low (rare) | Deliberate (D2) |

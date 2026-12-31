@@ -1,9 +1,10 @@
 # Desh Chalao
 
-An offline, single-player Android card game.
+An offline, single-player Android card game. **Stack:** Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 (strict), Jest 30, ESLint 9. No server, no accounts, no network. The full list, with reasons, is in TRD §1.
+- **"Build the next phase of app"** means: open [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) and follow "How to run a phase". Its CURRENT STATE says what is next. Its DONE WHEN checks change only when the developer says so.
 - **Before touching code,** read [docs/PRD.md](docs/PRD.md) for what the game does, then [docs/TRD.md](docs/TRD.md) for how it's built.
-- **Before writing code,** read [docs/LLD.md](docs/LLD.md): the folders, the dependency rule, the interfaces, the tests each slice owes, and the checklists for adding a screen or a save field.
-- **Before building a screen,** read [docs/DESIGN.md](docs/DESIGN.md). **Before calling a slice done,** run the "Prove it" line of every item it owns in [docs/EDGE-CASES.md](docs/EDGE-CASES.md).
+- **Before writing code,** read [docs/LLD.md](docs/LLD.md): the folders, the dependency rule, the interfaces, the tests, and the checklists for adding a screen or a save field.
+- **Before building a screen,** read [docs/DESIGN.md](docs/DESIGN.md). **Before calling a phase done,** run the "Prove it" line of every item it owns in [docs/EDGE-CASES.md](docs/EDGE-CASES.md).
 - **Before touching packs, prices or purchases,** read [docs/MONETISATION.md](docs/MONETISATION.md).
 - **Record new decisions there:** product decisions in the PRD (and its change log), technical ones as new rows in the TRD decision log. Never edit old rows.
 
@@ -41,6 +42,7 @@ adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 3; done
 ```
 
+- **`LowEnd_A9` is shared** with other projects on this PC. Never wipe it, delete it, or remove an app from it, and stop it only if you started it. Phase 3 of the build plan makes our own emulators.
 - **`Medium_Phone_API_36.1` (Android 16)** also exists, but its storage is 95% full, so installs fail with "not enough space" until space is freed there.
 - **To check an emulator's free space:**
 
@@ -63,7 +65,7 @@ The first build takes about 15 minutes (it downloads Gradle 9.4.1 and the librar
 
 ```bash
 mkdir -p screenshots
-adb -s emulator-5556 exec-out screencap -p > screenshots/<name>.png   # emulator-5556 = LowEnd_A9 here; check with `adb devices -l`
+adb -s emulator-5556 exec-out screencap -p > screenshots/<name>.png   # the number changes; find yours with `adb devices -l`
 ```
 
 `screenshots/` is ignored by git.
@@ -76,7 +78,7 @@ npx expo prebuild --platform android --no-install
 
 `android/` is generated and ignored by git. **Never edit it by hand:** native settings go in `app.json` or config plugins.
 
-### Stop the emulator
+### Stop the emulator you started
 
 ```bash
 adb -s emulator-5556 emu kill
