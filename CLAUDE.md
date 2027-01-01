@@ -1,7 +1,7 @@
 # Desh Chalao
 
 An offline, single-player Android card game. **Stack:** Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 (strict), Jest 30, ESLint 9. No server, no accounts, no network. The full list, with reasons, is in TRD §1.
-- **"Build the next phase of app"** means: open [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) and follow "How to run a phase". Its CURRENT STATE says what is next. Its DONE WHEN checks change only when the developer says so.
+- **`/phase`, or "Build the next phase of app",** means: open [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) and follow "How to run a phase". Its CURRENT STATE says what is next. Its DONE WHEN checks change only when the developer says so.
 - **Before touching code,** read [docs/PRD.md](docs/PRD.md) for what the game does, then [docs/TRD.md](docs/TRD.md) for how it's built.
 - **Before writing code,** read [docs/LLD.md](docs/LLD.md): the folders, the dependency rule, the interfaces, the tests, and the checklists for adding a screen or a save field.
 - **Before building a screen,** read [docs/DESIGN.md](docs/DESIGN.md). **Before calling a phase done,** run the "Prove it" line of every item it owns in [docs/EDGE-CASES.md](docs/EDGE-CASES.md).
@@ -112,4 +112,4 @@ React Native 0.88 builds with SDK Platform 37, Build-Tools 37.0.0 and NDK 27.1.1
   - no new Android permissions.
 - **Rejected tools** (TRD D-03, D-04): no Expo Router, no EAS Update, no Supabase, Sentry or RevenueCat.
 - **Never commit keys or passwords:** `.gitignore` covers keystores. The repo is public.
-- **Commit and push every step to `main`** (standing instruction).
+- **Build each phase on its own branch,** `phase-N-<name>`, and push every step (TRD D-46). It reaches `main` after a review in a fresh session. Documents that belong to no phase go straight to `main`.

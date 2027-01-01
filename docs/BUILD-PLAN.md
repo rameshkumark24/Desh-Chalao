@@ -1,7 +1,7 @@
 # Desh Chalao: Build plan
 
-**Version 1.0 · 2026-12-31 · waiting for the developer's approval.** The phases that build this app, in order. It comes from [PRD.md](PRD.md) v1.7, [TRD.md](TRD.md) v1.5, [APP-FLOW.md](APP-FLOW.md) v1.4, [DESIGN.md](DESIGN.md) v1.0, [EDGE-CASES.md](EDGE-CASES.md) v1.4, [MONETISATION.md](MONETISATION.md) v1.1 and [LLD.md](LLD.md) v1.1. All seven exist, so no part of this plan is missing its source.
-- **To build:** say "build the next phase of app". The steps are in [How to run a phase](#how-to-run-a-phase).
+**Version 1.1 · 2027-01-01 · approved by the developer on 2027-01-01.** The phases that build this app, in order. It comes from [PRD.md](PRD.md) v1.7, [TRD.md](TRD.md) v1.5, [APP-FLOW.md](APP-FLOW.md) v1.4, [DESIGN.md](DESIGN.md) v1.0, [EDGE-CASES.md](EDGE-CASES.md) v1.4, [MONETISATION.md](MONETISATION.md) v1.1 and [LLD.md](LLD.md) v1.1. All seven exist, so no part of this plan is missing its source.
+- **To build:** type `/phase`, or say "build the next phase of app". The steps are in [How to run a phase](#how-to-run-a-phase).
 - **To see where we are:** [CURRENT STATE](#current-state), near the end.
 
 ---
@@ -42,28 +42,28 @@
 
 ## How to run a phase
 
-**When the developer says "build the next phase of app":**
+**When the developer types `/phase` or says "build the next phase of app":** the developer's full instructions are in [.claude/skills/phase/SKILL.md](../.claude/skills/phase/SKILL.md). Where that file and this list differ, that file wins.
 
 1. **Read [CURRENT STATE](#current-state) and [KNOWN ISSUES](#known-issues).** If a phase is IN PROGRESS and not waiting, continue from its PROGRESS. Otherwise take the lowest-numbered phase that is NOT STARTED and whose DEPENDS ON are all DONE.
    - Where DEPENDS ON names one check of a phase, only that check must have passed.
    - **One exception:** Phase 44 starts on the day Google's 14 days are complete, whatever is open then. CURRENT STATE holds that date.
-2. **Check the repo.** Pull `main`. If there are uncommitted changes, the PROGRESS of the open phase says what they are.
+2. **Check the repo.** Pull `main`. If there are uncommitted changes, the PROGRESS of the open phase says what they are. If the last DONE phase isn't in `main` yet, stop and say so: it's waiting for its review. Otherwise cut a branch for this phase, `phase-N-<name>`.
 3. **Read the phase, and what its READS lists.** The commands are in [CLAUDE.md](../CLAUDE.md).
 4. **PLAN MODE says yes?** Show the plan and wait for the developer's yes before writing code. It says yes wherever a phase changes how a player's data is saved, sent or deleted, or touches signing or money.
 5. **Set STATUS to IN PROGRESS,** write the plan into PROGRESS as a short checklist, commit.
-6. **Build.** Tests and edge cases go in with the code, never after. After each step: tick it in PROGRESS, commit, push to `main`. `main` always builds and runs.
+6. **Build.** Tests and edge cases go in with the code, never after. After each step: tick it in PROGRESS, commit, push the branch. `main` always builds and runs.
 7. **Run every DONE WHEN check on the finished code,** and the "Prove it" line of every edge case the phase owns. Write one line of evidence for each into PROGRESS. Screenshots go into `screenshots/phase-N/`, which stays on this PC.
 8. **All of them pass?** Set STATUS to DONE. Update CURRENT STATE, KNOWN ISSUES, and CLAUDE.md with every new command that has been run.
-9. **Stop and report:** what the developer can now see or use and how, the evidence, and what needs them.
+9. **Stop and report:** what the developer can now see or use and how, the evidence, and what needs them. The review and the merge into `main` happen in a fresh session.
 
 **DONE WHEN belongs to the developer.** Never reword, skip or weaken a check. If one turns out wrong or impossible, stop and ask.
 
-**Spikes in a row share a sitting.** Run about three at a time, and stop early if an answer is "no". Each keeps its own STATUS and commit.
-- The code lives on a throwaway branch and is deleted. Push the branch only if the question needs GitHub.
+**A spike is a phase like any other:** one at a time, then stop for its review. In CURRENT STATE it counts as a third of a session.
+- The code lives on a throwaway branch and is deleted. Only the answer goes on the phase's own branch. Push the throwaway one only if the question needs GitHub.
 - The answer goes into LLD §10's last column, with the date and what was measured, and into any document it changes.
 - If the answer is "no", take LLD §10's fallback and tell the developer before going on.
 
-**Waiting on someone isn't being stuck.** If the only open checks need a person or Google, leave the phase IN PROGRESS, start its PROGRESS with `WAITING ON:`, and take the next ready phase in the same session. Ask about every open wait at the start of each session. A milestone counts only when all its phases are DONE.
+**Waiting on someone isn't being stuck.** If the only open checks need a person or Google, leave the phase IN PROGRESS, start its PROGRESS with `WAITING ON:`, and take the next ready phase in the same session. Its notes go straight to `main`, because it has no code to review. Ask about every open wait at the start of each session. A milestone counts only when all its phases are DONE.
 
 **ASK FIRST IF always includes:** a package that isn't in [the table below](#what-gets-installed-and-when), a new Android permission, anything that costs money, and any change to the save format after Phase 36.
 
@@ -116,7 +116,7 @@ EDGE-CASES.md and LLD.md still name IDEA.md's slices.
 
 ## Phase 1 — Long wait: your accounts, your key and the locks
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Google has everything it needs from you, and nobody else can get in.
 
@@ -151,13 +151,15 @@ DEPENDS ON: none
 
 PLAN MODE: No: there is no code.
 
-PROGRESS:
+PROGRESS: WAITING ON: the developer, since 2027-01-01.
+- [x] Every command and text is written: [OWNER-STEPS.md](OWNER-STEPS.md). The key command was run here with a throwaway key, since deleted.
+- [ ] Checks 1 to 6, none of them done yet. Check 4 can be read from outside once GitHub is set.
 
 ---
 
 ## Phase 2 — Long wait: the people
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Testers, readers, a Hindi reviewer and a fact-checker have said yes, and a cheap phone can be borrowed.
 
@@ -190,7 +192,9 @@ DEPENDS ON: none
 
 PLAN MODE: No: there is no code.
 
-PROGRESS:
+PROGRESS: WAITING ON: the developer, since 2027-01-01.
+- [x] The invitation is written in English and Hindi: [OWNER-STEPS.md](OWNER-STEPS.md). The Hindi is a draft until its reviewer reads it.
+- [ ] Checks 1 to 4, none of them done yet.
 
 ---
 
@@ -2061,15 +2065,15 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Last updated:** 2026-12-31, when this plan was written.
+**Last updated:** 2027-01-01, when the developer approved this plan.
 
 **Works now:** nothing to play yet. The repo holds the plans and an empty Expo app that builds and runs on an emulator (2026-12-09).
 
 **Next:**
 - **You:** Phases 1 and 2. Both can start today.
-- **Me:** Phase 3 and the other spikes, once you've approved this plan.
+- **Me:** Phase 3, then the other spikes.
 
-**Waiting on:** your approval of this plan and its DONE WHEN checks.
+**Waiting on:** you, for Phases 1 and 2. Each command and text is in [OWNER-STEPS.md](OWNER-STEPS.md).
 
 **The closed test's 14 days end on:** not started. Phase 44 starts that day.
 
