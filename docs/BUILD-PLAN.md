@@ -224,9 +224,9 @@ DEPENDS ON: none
 PLAN MODE: No: it touches no code of ours.
 
 PROGRESS: Started 2027-01-01, on branch `phase-3-emulators`. Time-box: 30 minutes.
-- [ ] Make the three emulators with `avdmanager`, from the images already here. Nothing is downloaded.
-- [ ] Run the empty app on Android 9, then 7, then 16, one at a time: this PC has under 1 GB of memory free today.
-- [ ] On Android 16, with gesture navigation and with three buttons.
+- [x] The three emulators exist, made with `avdmanager` from the images already here. Nothing was downloaded.
+- [x] The empty app runs on Android 9 (`screenshots/phase-3/A9-empty-app.png`) and on Android 7 (`A7-empty-app.png`).
+- [ ] On Android 16, with gesture navigation and with three buttons. It starts and the app runs, but Android's own screens stop answering. Found so far: drawing with the graphics card (`-gpu host`) cuts the start from about 290 to 64 seconds; 3 GB instead of 2 didn't help by itself; the PC was at 100% with two other projects' emulators working.
 - [ ] Write U4's answer in LLD §10. Change the commands in CLAUDE.md, and run each one as written.
 
 ---
