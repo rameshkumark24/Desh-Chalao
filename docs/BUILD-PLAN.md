@@ -200,7 +200,7 @@ PROGRESS: WAITING ON: the developer, since 2027-01-01.
 
 ## Phase 3 — Spike U4: three emulators of our own
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: We know whether this PC can test Android 16, and our tests no longer disturb your other apps.
 
@@ -223,7 +223,11 @@ DEPENDS ON: none
 
 PLAN MODE: No: it touches no code of ours.
 
-PROGRESS:
+PROGRESS: Started 2027-01-01, on branch `phase-3-emulators`. Time-box: 30 minutes.
+- [ ] Make the three emulators with `avdmanager`, from the images already here. Nothing is downloaded.
+- [ ] Run the empty app on Android 9, then 7, then 16, one at a time: this PC has under 1 GB of memory free today.
+- [ ] On Android 16, with gesture navigation and with three buttons.
+- [ ] Write U4's answer in LLD §10. Change the commands in CLAUDE.md, and run each one as written.
 
 ---
 
