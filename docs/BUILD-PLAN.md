@@ -223,11 +223,17 @@ DEPENDS ON: none
 
 PLAN MODE: No: it touches no code of ours.
 
-PROGRESS: Started 2027-01-01, on branch `phase-3-emulators`. Time-box: 30 minutes.
+PROGRESS: WAITING ON: the developer. The ASK FIRST IF line came true: 34 GB of disk is free, not 40. Everything else is done. Branch `phase-3-emulators`, started 2027-01-01.
 - [x] The three emulators exist, made with `avdmanager` from the images already here. Nothing was downloaded.
-- [x] The empty app runs on Android 9 (`screenshots/phase-3/A9-empty-app.png`) and on Android 7 (`A7-empty-app.png`).
-- [ ] On Android 16, with gesture navigation and with three buttons. It starts and the app runs, but Android's own screens stop answering. Found so far: drawing with the graphics card (`-gpu host`) cuts the start from about 290 to 64 seconds; 3 GB instead of 2 didn't help by itself; the PC was at 100% with two other projects' emulators working.
-- [ ] Write U4's answer in LLD §10. Change the commands in CLAUDE.md, and run each one as written.
+- [x] The empty app runs on Android 7, 9 and 16, and on 16 with gestures and with three buttons.
+- [x] U4's answer is in LLD §10. CLAUDE.md starts our own emulators. The emulator, build, run and screenshot commands were run as written.
+- [ ] The question: keep all three? They take 15 GB (A7 7.7, A16 4.7, A9 2.6). 74 GB were free before. Windows' page file grew by 7 GB, and other work on this PC took about 18.
+- [ ] The second question: may I try a fourth fix for Android 16's slow start? Three have been tried: the graphics card (helped), 3 GB of memory, and the Play Store off (neither cured it).
+
+Evidence for check 1:
+- The row: LLD §10, U4.
+- The pictures: `screenshots/phase-3/`, `A7-empty-app.png`, `A9-empty-app.png`, `A16-gestures.png` and `A16-three-buttons.png`.
+- Typecheck, lint and tests: exit 0, 0 and 0 (1 test). No code changed.
 
 ---
 
@@ -2075,9 +2081,11 @@ PROGRESS:
 
 **Next:**
 - **You:** Phases 1 and 2. Both can start today.
-- **Me:** Phase 3, then the other spikes.
+- **Me:** finish Phase 3 once you've answered its question, then the other spikes.
 
-**Waiting on:** you, for Phases 1 and 2. Each command and text is in [OWNER-STEPS.md](OWNER-STEPS.md).
+**Waiting on:**
+- you, for Phases 1 and 2. Each command and text is in [OWNER-STEPS.md](OWNER-STEPS.md);
+- you, for Phase 3's question about disk space.
 
 **The closed test's 14 days end on:** not started. Phase 44 starts that day.
 

@@ -278,7 +278,7 @@ Where each case you named went. Some can't happen in this app; those have a chec
 The **Prove it** lines use these names. Paste them into Git Bash after the setup block in [CLAUDE.md](../CLAUDE.md). They need a debug build, because `run-as` doesn't work on a release build.
 
 ```bash
-export ANDROID_SERIAL=emulator-5556   # your test emulator, from `adb devices -l`. Always set it: your own phone may be plugged in
+export ANDROID_SERIAL=emulator-5572   # DeshChalao_A9. A7 is 5570, A16 is 5574. Always set it: your own phone, or another project's emulator, may be connected
 export MSYS_NO_PATHCONV=1             # stops Git Bash rewriting device paths
 APP=io.github.rameshkumark24.deshchalao
 
@@ -309,7 +309,7 @@ adb shell cmd uimode night no
 adb shell settings put global always_finish_activities 0
 adb shell settings put global transition_animation_scale 1
 adb shell cmd power set-mode 0
-adb shell pm enable com.google.android.gm; adb shell pm enable com.android.vending
+adb shell pm enable com.google.android.gm     # the Play Store stays off on DeshChalao_A16 (TRD D-47)
 ```
 
 **Switches the Desk slice must add, in debug builds only:** slow saves (3 seconds), fail the next save, crash on the Desk, jump to a day, set a meter. The release script refuses a build that contains them (SHIP-1).
@@ -424,7 +424,7 @@ Our code never opens the network, and the release build has no internet permissi
 - **If unhandled:** Two drafts, and sometimes two reports of the same fact.
 - **Should:** One tap opens one thing.
 - **Fix:** Client: `openOutside()` ignores taps until the game is back in front.
-- **Prove it:** By hand on LowEnd_A9: tap Report a wrong fact five times fast. Pass: pressing back once returns to the game.
+- **Prove it:** By hand on DeshChalao_A9: tap Report a wrong fact five times fast. Pass: pressing back once returns to the game.
 
 ### NET-6: A library starts using the network
 
@@ -506,7 +506,7 @@ One career, one phone, one writer. The races left are between the player's finge
 - **If unhandled:** The next day is decided before the player has seen it, and nothing can be undone (rule 13).
 - **Should:** A new screen ignores touches for its first 350 ms (DESIGN.md §6). Rule 14 used to cover only double taps on an option.
 - **Fix:** Client: one guard shared by the Desk's options, every Continue, Start and both confirm buttons.
-- **Prove it:** Test: press Continue, then option C after 100 ms → no decision; after 400 ms → counted. By hand on LowEnd_A9: double-tap Continue on 20 days in a row. Pass: `decisionSeq` rises only when you chose.
+- **Prove it:** Test: press Continue, then option C after 100 ms → no decision; after 400 ms → counted. By hand on DeshChalao_A9: double-tap Continue on 20 days in a row. Pass: `decisionSeq` rises only when you chose.
 
 ### DATA-2: Two thumbs, two options
 
@@ -678,7 +678,7 @@ The PRD's player has a 2–3 GB phone, often small, old and full. Rotation can't
 - **If unhandled:** Continue and Start sit under Back and Home. The player leaves the game by accident, or can't go on.
 - **Should:** The main button sits 16 above the navigation bar, whatever its height. The strip sits below the status bar and the camera.
 - **Fix:** Client: safe-area insets on every screen and every dialog.
-- **Prove it:** By hand on Android 15 and 16: screenshot all 10 screens and the dialogs with both navigation styles. **This PC's emulators can't do it yet** (TRD D-15).
+- **Prove it:** By hand on Android 15 and 16: screenshot all 10 screens and the dialogs with both navigation styles. `DeshChalao_A16` does Android 16 (TRD D-47). There's no Android 15 image on this PC.
 
 ### DEVICE-4: The text is bigger than its box
 
@@ -748,7 +748,7 @@ The PRD's player has a 2–3 GB phone, often small, old and full. Rotation can't
 - **If unhandled:** The Desk looks dead after a tap, so the player taps again (DATA-1) or closes the app. This is our "request that hangs".
 - **Should:** The option looks chosen at once, "Saving…" appears after 300 ms, and a save is never cut short. The splash stays until the first real screen is ready.
 - **Fix:** Client: the Desk's waiting state.
-- **Prove it:** By hand: "slow saves" on. Pass: the row says "Saving…" and the Outcome follows. On LowEnd_A9 with a release build: `stop_app`, then `adb shell am start -W $APP/.MainActivity`, five times. Pass: never over 3,000 ms.
+- **Prove it:** By hand: "slow saves" on. Pass: the row says "Saving…" and the Outcome follows. On DeshChalao_A9 with a release build: `stop_app`, then `adb shell am start -W $APP/.MainActivity`, five times. Pass: never over 3,000 ms.
 
 ### DEVICE-11: A phone set to Urdu flips the whole game
 

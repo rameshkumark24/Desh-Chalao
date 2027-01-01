@@ -10,7 +10,7 @@ An offline, single-player Android card game. **Stack:** Expo SDK 58, React Nativ
 
 ## Commands
 
-All of these were verified on 2026-12-09 on the developer's Windows 11 PC, in **Git Bash**, from the repo root.
+All of these were verified on 2026-12-09, and the emulator, run and screenshot commands again on 2027-01-01, on the developer's Windows 11 PC, in **Git Bash**, from the repo root.
 
 ### Once per shell: point at the Android SDK and JDK 17
 
@@ -34,16 +34,28 @@ npm run lint        # expo lint (ESLint 9 + eslint-config-expo)
 npm test            # jest, jest-expo preset
 ```
 
-### Start an emulator and wait for it to boot
+### Start one of our emulators and wait for it to boot
 
 ```bash
-emulator -avd LowEnd_A9 -no-snapshot-save -no-boot-anim -no-audio &   # Android 9, 2 GB RAM, 720x1280
+AVD=DeshChalao_A9 PORT=5572             # or DeshChalao_A7 5570, or DeshChalao_A16 5574
+export ANDROID_SERIAL=emulator-$PORT    # from here on, every adb command goes to this one only
+emulator -avd $AVD -port $PORT -no-window -no-snapshot -no-boot-anim -no-audio -gpu host &
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 3; done
 ```
 
-- **`LowEnd_A9` is shared** with other projects on this PC. Never wipe it, delete it, or remove an app from it, and stop it only if you started it. Phase 3 of the build plan makes our own emulators.
-- **`Medium_Phone_API_36.1` (Android 16)** also exists, but its storage is 95% full, so installs fail with "not enough space" until space is freed there.
+| Emulator | Port | Phone | Note |
+|---|---|---|---|
+| `DeshChalao_A7` | 5570 | Android 7.0, 1.5 GB, 720 × 1280 | The oldest Android we support |
+| `DeshChalao_A9` | 5572 | Android 9, 2 GB, 720 × 1280 | The cheap phone. Use this one by default |
+| `DeshChalao_A16` | 5574 | Android 16, 3 GB, 1080 × 2400 | Has Gmail. Its Play Store is switched off to save processor time. **Slow to settle:** see below |
+
+- **Always use these ports.** Other projects run emulators on this PC at the same time, on other numbers. Never send a command to one you didn't start.
+- **One at a time.** Each takes about 3 GB of memory.
+- **Starting takes one to four minutes,** depending on what else the PC is doing.
+- **Android 16 then needs about five more minutes** while other projects' emulators are working. Until then it shows "System UI isn't responding" over the app. Wait until `adb shell cat /proc/loadavg` starts to fall, then tap Wait: `adb shell input tap 320 1330`.
+- **To see the phone in a window,** leave out `-no-window`.
+- **`LowEnd_A9`, `Medium_Phone_API_36.1`, `Android7_API24` and `NagarFold`** belong to other projects. Never start, wipe, delete or stop them.
 - **To check an emulator's free space:**
 
   ```bash
@@ -51,22 +63,35 @@ until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep
   ```
 
   `MSYS_NO_PATHCONV=1` stops Git Bash from rewriting device paths.
+- **On Android 16, to switch the navigation bar** (`threebutton` or `gestural`):
+
+  ```bash
+  adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
+  adb shell dumpsys window | grep -o "type=navigationBars frame=[^ ]*" | head -1    # wait until the frame changes
+  ```
+
+  The setting changes at once, but the bar on the screen changes some seconds later.
 
 ### Build, install and run the development app
 
 ```bash
-npx expo run:android          # builds, installs on the connected device, starts Metro and opens the app
-CI=1 npx expo run:android     # the same, with no prompts (Metro won't watch files)
+npx expo run:android --device $AVD          # builds, installs on that emulator, starts Metro and opens the app
+CI=1 npx expo run:android --device $AVD     # the same, with no prompts (Metro won't watch files)
 ```
 
-The first build takes about 15 minutes (it downloads Gradle 9.4.1 and the libraries). Later builds take about 20 seconds.
+The first build takes about 15 minutes (it downloads Gradle 9.4.1 and the libraries). Later builds take about 20 seconds, or several minutes while the PC is busy.
+
+The app on an emulator always looks for Metro on this PC's port 8081, so another project's Metro must not be there.
 
 ### Screenshot: how every phase proves a screen
 
 ```bash
 mkdir -p screenshots
-adb -s emulator-5556 exec-out screencap -p > screenshots/<name>.png   # the number changes; find yours with `adb devices -l`
+until MSYS_NO_PATHCONV=1 adb shell 'uiautomator dump /sdcard/w.xml >/dev/null 2>&1; cat /sdcard/w.xml' | grep -qF "<words on the screen>"; do sleep 1; done
+adb exec-out screencap -p > screenshots/<name>.png    # from the emulator in ANDROID_SERIAL
 ```
+
+The first line waits until the words are really drawn. Without it, a slow start gives a blank picture. Look at every picture before you count it as proof.
 
 `screenshots/` is ignored by git.
 
@@ -81,7 +106,7 @@ npx expo prebuild --platform android --no-install
 ### Stop the emulator you started
 
 ```bash
-adb -s emulator-5556 emu kill
+adb emu kill    # stops the one in ANDROID_SERIAL
 ```
 
 ### Add a package

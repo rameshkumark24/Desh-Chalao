@@ -541,7 +541,7 @@ There are no endpoints, so these are the joins that can break:
 - **The core loop:** install, language, state, Start, decide 48 days, Term result, on the emulator. Again on the release build in airplane mode before each release.
 - **Every screen in every state, as a screenshot,** compared with the six checks in DESIGN.md §11.
 - **A career state is a save file.** `put_save fixtures/saves/warning-two-meters.json`, `open_app`, take the screenshot. No tapping through 30 days. Fixtures are stored exactly as on the phone, checksum included. The Outcome and the dialogs need one or two taps from there.
-- **Commands,** all from CLAUDE.md: start `LowEnd_A9`, `CI=1 npx expo run:android`, then `adb exec-out screencap` into `screenshots/<screen>-<state>-<language>.png`.
+- **Commands,** all from CLAUDE.md: start one of our three emulators, `CI=1 npx expo run:android --device $AVD`, then `adb exec-out screencap` into `screenshots/<screen>-<state>-<language>.png`.
 
 ### PRODUCT: does it do its job?
 
@@ -724,7 +724,7 @@ Nobody has proven these yet, and the design leans on them. **[BUILD-PLAN.md](BUI
 | **U1** | Does a **release** build work on this PC, with no permissions at all? Only debug builds have ever been made here. Today's attempt to make just the release manifest stopped because the release libraries aren't downloaded yet | 1 h | Find what needs the permission and remove it. The TRD's last resort is Compose, and the whole screen layer changes, so this comes first | |
 | **U2** | Do the four Kotlin save operations really reach the disk on Android 7 to 16, and stay under 150 ms on a 2 GB phone? Time 200 saves | 45 min | Drop the read-back and keep "Saving…" on the row | |
 | **U3** | Does Hindi draw right at our line heights, on Android 9 and 16? (There's no Android 15 image here) | 30 min | Raise the line heights. If letters still break, ship English only (F1) | |
-| **U4** | Can this PC test Android 16? Its one Android 16 emulator is full. The system image for a fresh one is already here, so nothing needs downloading, but making one **needs your yes** | 30 min | A friend's phone, plus Play's free pre-launch report | |
+| **U4** | Can this PC test Android 16? Its one Android 16 emulator is full. The system image for a fresh one is already here, so nothing needs downloading, but making one **needs your yes** | 30 min | A friend's phone, plus Play's free pre-launch report | **Yes, but slowly** (2027-01-01, 60 minutes instead of 30). The empty app runs on our own Android 7, 9 and 16 emulators, and on 16 with both navigation bars. Android 16 starts in 64 to 105 s with the graphics card (about 290 s without). After that its own screens stop answering until about 400 s after the start, seen twice, with two or three other projects' emulators holding the PC at 100%. Neither 3 GB of memory nor switching off the Play Store cured that. **Not tested on a quiet PC.** So Android 16 is for checking screens, not for timing anything. The three take 15 GB of disk |
 | **U5** | Does music play with expo-audio's extra permissions blocked, without stopping the player's own? | 45 min | Play sounds from our own Kotlin module | |
 | **U6** | Does the release app start within 3 s on an Android 9 emulator with 2 GB, with 240 KB of content and three fonts? | 20 min | Load Kalam after the first screen, then split the content | |
 | **U7** | Do the meters move smoothly on a slow phone when we stretch a bar from its left edge? | 20 min | Slide a full bar inside a clipped box | |
